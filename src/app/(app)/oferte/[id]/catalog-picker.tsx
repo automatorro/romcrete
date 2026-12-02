@@ -12,6 +12,9 @@ export type PickerItem = Pick<
   "id" | "name" | "sku" | "category" | "unit" | "unit_price" | "price_on_request" | "tech_type"
 >;
 
+/** Câte produse se desenează în listă; restul se găsesc tastând. */
+const SHOWN = 50;
+
 type Props = {
   items: PickerItem[];
   action: (formData: FormData) => void | Promise<void>;
@@ -79,7 +82,7 @@ export function CatalogPicker({ items, action }: Props) {
       </p>
 
       <ul className="max-h-80 divide-y divide-neutral-200 overflow-y-auto rounded-lg border border-neutral-200">
-        {matches.map((item) => (
+        {matches.slice(0, SHOWN).map((item) => (
           <li key={item.id} className="flex items-center gap-3 px-3 py-2 hover:bg-neutral-50">
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-neutral-900">{item.name}</p>
@@ -94,6 +97,11 @@ export function CatalogPicker({ items, action }: Props) {
             <AddButton id={item.id} />
           </li>
         ))}
+        {matches.length > SHOWN ? (
+          <li className="px-3 py-3 text-center text-xs text-neutral-500">
+            Încă {matches.length - SHOWN}: scrie nume, cod sau categorie ca să le găsești.
+          </li>
+        ) : null}
         {matches.length === 0 ? (
           <li className="px-3 py-6 text-center text-sm text-neutral-500">
             Niciun produs pentru „{query}”.

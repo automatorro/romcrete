@@ -60,14 +60,19 @@ let lastRate: { value: EurRate | null; until: number } | null = null;
 /**
  * Cursul EUR al zilei: BNR, iar dacă nu răspunde, cursul BCE. Întoarce null
  * doar dacă nu răspunde niciuna — atunci oferta cere curs manual, nu inventează.
- * Sursele se întreabă deodată, deci pagina așteaptă cel mult o dată (4 s), nu
- * câte 6 s pentru fiecare sursă pe rând.
+ * Sursele se întreabă deodată și se răspunde de îndată ce a venit cea mai
+ * importantă care are curs: cu BNR în picioare, celelalte nu se mai așteaptă.
  */
 export async function getEurRate(): Promise<EurRate | null> {
   if (lastRate && lastRate.until > Date.now()) return lastRate.value;
 
-  const results = await Promise.allSettled([fromBnr(4000), fromEcb(4000), fromFrankfurter(4000)]);
-  const value = results.map((r) => (r.status === "fulfilled" ? r.value : null)).find((r) => r !== null) ?? null;
+  // Toate pornesc acum; erorile se prind pe loc, ca o sursă neașteptată să nu rămână netratată.
+  const sources = [fromBnr(4000), fromEcb(4000), fromFrankfurter(4000)].map((s) => s.catch(() => null));
+  let value: EurRate | null = null;
+  for (const source of sources) {
+    value = await source;
+    if (value) break;
+  }
 
   lastRate = { value, until: Date.now() + (value ? 3600_000 : 300_000) };
   return value;

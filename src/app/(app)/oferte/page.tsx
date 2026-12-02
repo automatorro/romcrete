@@ -8,6 +8,7 @@ import { DataList } from "@/components/ui/data-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FilterChips } from "@/components/ui/filter-chips";
 import { PageHeader } from "@/components/ui/page-header";
+import { ShowMore, shownCount } from "@/components/ui/show-more";
 import { requireOrg } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatMoney } from "@/lib/totals";
@@ -19,7 +20,8 @@ type QuoteRow = Quote & { clients: { name: string } | null };
 
 export default async function QuotesPage(props: PageProps<"/oferte">) {
   const { orgId } = await requireOrg();
-  const { status } = await props.searchParams;
+  const { status, n } = await props.searchParams;
+  const shown = shownCount(n);
   const activeStatus = typeof status === "string" ? status : "";
   // „arhiva” e un filtru separat: ofertele arhivate nu apar în celelalte.
   const arhiva = activeStatus === "arhiva";
@@ -37,14 +39,19 @@ export default async function QuotesPage(props: PageProps<"/oferte">) {
     query = query.eq("status", activeStatus);
   }
 
-  const { data } = await query;
+  // Lista și cifrele de pe filtre (câte oferte are fiecare stare) vin deodată.
+  const [{ data }, { data: statusRows }] = await Promise.all([
+    query,
+    supabase.from("quotes").select("status, archived_at").eq("org_id", orgId),
+  ]);
   const quotes = (data ?? []) as QuoteRow[];
 
   // Totalurile vin din view-ul `quote_totals` și se leagă în memorie, pe id.
   const { data: totalsData } = await supabase
     .from("quote_totals")
     .select("quote_id, net_total, vat_total")
-    .in("quote_id", quotes.length ? quotes.map((quote) => quote.id) : ["00000000-0000-0000-0000-000000000000"]);
+    // Doar pentru rândurile afișate: sute de id-uri ar depăși lungimea unei cereri.
+    .in("quote_id", quotes.length ? quotes.slice(0, shown).map((quote) => quote.id) : ["00000000-0000-0000-0000-000000000000"]);
 
   const totals = new Map(
     (totalsData ?? []).map((row) => [
@@ -53,8 +60,6 @@ export default async function QuotesPage(props: PageProps<"/oferte">) {
     ]),
   );
 
-  // Câte oferte are fiecare stare, pentru cifrele de pe filtre.
-  const { data: statusRows } = await supabase.from("quotes").select("status, archived_at").eq("org_id", orgId);
   const active = (statusRows ?? []).filter((r) => !r.archived_at);
   const archivedCount = (statusRows?.length ?? 0) - active.length;
   const perStatus = new Map<string, number>();
@@ -101,7 +106,7 @@ export default async function QuotesPage(props: PageProps<"/oferte">) {
         />
       ) : (
         <DataList
-          rows={quotes}
+          rows={quotes.slice(0, shown)}
           rowKey={(q) => q.id}
           minWidth={760}
           muted={(q) => Boolean(q.archived_at)}
@@ -174,6 +179,7 @@ export default async function QuotesPage(props: PageProps<"/oferte">) {
           )}
         />
       )}
+      <ShowMore shown={shown} total={quotes.length} path="/oferte" params={{ status: activeStatus }} />
     </div>
   );
 }

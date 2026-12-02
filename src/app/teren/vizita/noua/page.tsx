@@ -50,8 +50,9 @@ export default async function VizitaNouaPage(props: PageProps<"/teren/vizita/nou
   const [domains, { data }, { data: allData }] = await Promise.all([
     getDomains(orgId),
     query,
-    // Lista derulantă cu toate firmele, în ordine alfabetică.
-    supabase.from("client_state").select("client_id, name, city").eq("org_id", orgId).order("name").limit(2000),
+    // Lista derulantă cu toate firmele, în ordine alfabetică. Direct din tabel:
+    // pentru nume și oraș nu e nevoie să se calculeze starea fiecărei firme.
+    supabase.from("clients").select("client_id:id, name, city").eq("org_id", orgId).order("name").limit(2000),
   ]);
   const rows = (data ?? []) as Row[];
   const allFirms = (allData ?? []) as Pick<ClientState, "client_id" | "name" | "city">[];

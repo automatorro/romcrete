@@ -3,6 +3,7 @@ import { cache } from "react";
 import { type Domain, matchesDomain } from "@/lib/domenii";
 import { createClient } from "@/lib/supabase/server";
 import type { QuestionGroup, QuestionSection } from "@/lib/teren";
+import { allRows } from "@/lib/toate-randurile";
 
 // Keep catalog entries so saved answers stay readable; do not collect or report these groups.
 export const REMOVED_VISIT_QUESTION_IDS = new Set([
@@ -19,6 +20,30 @@ export const REMOVED_VISIT_QUESTION_IDS = new Set([
   "plata",
 ]);
 
+const visibleIn = (domainId: string | null, domains?: string[] | null) =>
+  !domainId || !domains || domains.length === 0 || domains.includes(domainId);
+
+/** Rândurile din bază, citite o singură dată pe cerere, pentru orice domeniu. */
+const readQuestionRows = cache(async (orgId: string) => {
+  const supabase = await createClient();
+  const [{ data: sections }, { data: groups }, { data: options }, items] = await Promise.all([
+    supabase.from("question_sections").select("*").order("position"),
+    supabase.from("question_groups").select("*").order("position"),
+    supabase.from("question_options").select("*").order("position"),
+    // Pentru grupurile care își iau opțiunile din catalog (pompe, accesorii).
+    allRows<{ category: string | null; tech_type: string | null }>((from, to) =>
+      supabase
+        .from("catalog_items")
+        .select("category, tech_type")
+        .eq("org_id", orgId)
+        .not("category", "is", null)
+        .order("id")
+        .range(from, to),
+    ),
+  ]);
+  return { sections, groups, options, items };
+});
+
 /**
  * Catalogul de întrebări din vizită. Stă în baza de date, nu în cod, deci
  * adăugarea unei întrebări noi nu cere deploy. `cache` îl încarcă o dată per cerere.
@@ -28,42 +53,17 @@ export const REMOVED_VISIT_QUESTION_IDS = new Set([
  * pe mașină”. Fără domeniu — la raportare, unde se numără toate firmele — se
  * întoarce vocabularul întreg.
  */
-const visibleIn = (domainId: string | null, domains?: string[] | null) =>
-  !domainId || !domains || domains.length === 0 || domains.includes(domainId);
-
 export const getQuestionCatalogue = cache(
   async (orgId: string, domain: Domain | null = null): Promise<QuestionSection[]> => {
-    const supabase = await createClient();
+    const { sections, groups, options, items: rows } = await readQuestionRows(orgId);
     const domainId = domain?.id ?? null;
 
-    const [{ data: sections }, { data: groups }, { data: options }] = await Promise.all([
-      supabase.from("question_sections").select("*").order("position"),
-      supabase.from("question_groups").select("*").order("position"),
-      supabase.from("question_options").select("*").order("position"),
-    ]);
-
-    // Grupurile care își iau opțiunile din catalog: categoriile de pompe și de accesorii.
-    const needsCatalog = (groups ?? []).some((g) => g.options_source);
-    let pumpCategories: string[] = [];
-    let accessoryCategories: string[] = [];
-
-    if (needsCatalog) {
-      const { data: items } = await supabase
-        .from("catalog_items")
-        .select("category, tech_type")
-        .eq("org_id", orgId)
-        .not("category", "is", null);
-
-      const rows = (items ?? []) as { category: string | null; tech_type: string | null }[];
-      const all = [...new Set(rows.map((i) => i.category as string))].sort((a, b) =>
-        a.localeCompare(b, "ro"),
-      );
-      accessoryCategories = all.filter((c) => c.startsWith("Accesorii"));
-      // Categoriile de pompe se îngustează la domeniul firmei: agentului nu-i
-      // folosește la nimic o listă cu pompe de tencuit la un atelier auto.
-      const potrivite = new Set(rows.filter((i) => matchesDomain(domain, i)).map((i) => i.category as string));
-      pumpCategories = all.filter((c) => !c.startsWith("Accesorii") && potrivite.has(c));
-    }
+    const all = [...new Set(rows.map((i) => i.category as string))].sort((a, b) => a.localeCompare(b, "ro"));
+    const accessoryCategories = all.filter((c) => c.startsWith("Accesorii"));
+    // Categoriile de pompe se îngustează la domeniul firmei: agentului nu-i
+    // folosește la nimic o listă cu pompe de tencuit la un atelier auto.
+    const potrivite = new Set(rows.filter((i) => matchesDomain(domain, i)).map((i) => i.category as string));
+    const pumpCategories = all.filter((c) => !c.startsWith("Accesorii") && potrivite.has(c));
 
     const byGroup = new Map<string, { id: string; label: string; value: number | null; domains: string[] | null }[]>();
     for (const o of options ?? []) {

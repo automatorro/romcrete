@@ -3,6 +3,7 @@ import Link from "next/link";
 import { StepActions } from "@/app/teren/step-actions";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { PageHeader } from "@/components/ui/page-header";
+import { ShowMore, shownCount } from "@/components/ui/show-more";
 import { todayRo } from "@/lib/agenda";
 import { requireOrg } from "@/lib/auth";
 import { getAllDomains, getDomains } from "@/lib/domenii";
@@ -15,7 +16,8 @@ export const metadata = { title: "Firme" };
 
 export default async function TerenPage(props: PageProps<"/teren/firme">) {
   const { orgId } = await requireOrg();
-  const { q, etapa, prio, restante, focus, city, domeniu } = await props.searchParams;
+  const { q, etapa, prio, restante, focus, city, domeniu, n } = await props.searchParams;
+  const shown = shownCount(n);
 
   const search = typeof q === "string" ? q.trim() : "";
   const stage = typeof etapa === "string" ? etapa : "";
@@ -131,7 +133,7 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
       ) : (
         // Pe calculator, câte două firme pe rând; fiecare card își păstrează înălțimea.
         <ul className="mt-3 grid items-start gap-2 lg:grid-cols-2 lg:gap-3">
-          {rows.map((r) => {
+          {rows.slice(0, shown).map((r) => {
             // Lipsurile se numesc în unitatea domeniului: „ml/zi” la marcaje.
             const lipsuri = gaps(r.answers, domainById.get(r.domain ?? "")?.unit_short).slice(0, 2);
             // Pasul e programat dacă are dată, chiar dacă agentul n-a apucat să aleagă
@@ -218,6 +220,7 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
           })}
         </ul>
       )}
+      <ShowMore shown={shown} total={rows.length} path="/teren/firme" params={current} />
     </div>
   );
 }

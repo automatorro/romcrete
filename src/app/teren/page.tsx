@@ -80,8 +80,17 @@ export default async function AziPage(props: PageProps<"/teren">) {
   const inceputLuna = `${azi.slice(0, 7)}-01`;
   const inceputSaptamana = periodFor("saptamana", azi).from;
 
-  const [sections, { data: membership }, { count: viziteAzi }, { count: viziteSapt }, { count: oferteLuna }, { data: stateRows }] =
-    await Promise.all([
+  const [
+    sections,
+    { data: membership },
+    { count: viziteAzi },
+    { count: viziteSapt },
+    { count: oferteLuna },
+    { data: stateRows },
+    { data: stepVisits },
+    { data: memberRows },
+    { data: finished },
+  ] = await Promise.all([
       sectionsPromise,
       supabase
         .from("memberships")
@@ -105,6 +114,22 @@ export default async function AziPage(props: PageProps<"/teren">) {
         .eq("created_by", user.id)
         .gte("issue_date", inceputLuna),
       supabase.from("client_state").select("*").eq("org_id", orgId),
+      // Pasul următor e al agentului care l-a stabilit în vizită, nu al celui
+      // care deține firma: dacă un coleg a trecut pe acolo, el are de revenit.
+      // Se citesc doar vizitele cu pas deschis, nu o listă de id-uri: la sute de
+      // firme lista ar depăși lungimea maximă a unei cereri.
+      supabase
+        .from("visits")
+        .select("id, agent_id")
+        .eq("org_id", orgId)
+        .is("next_step_done_at", null)
+        .not("next_step_date", "is", null),
+      echipa
+        ? supabase.from("memberships").select("user_id, full_name").eq("org_id", orgId)
+        : Promise.resolve({ data: [] as { user_id: string; full_name: string | null }[] }),
+      typeof incheiat === "string"
+        ? supabase.from("visits").select("next_step_date, answers, clients(name)").eq("id", incheiat).maybeSingle()
+        : Promise.resolve({ data: null }),
     ]);
 
   // Ținta personală bate ținta firmei; null înseamnă „ca la toată lumea”.
@@ -113,28 +138,6 @@ export default async function AziPage(props: PageProps<"/teren">) {
 
   const rows = (stateRows ?? []) as ClientState[];
 
-  // Pasul următor e al agentului care l-a stabilit în vizită, nu al celui
-  // care deține firma: dacă un coleg a trecut pe acolo, el are de revenit.
-  // Se citesc doar vizitele cu pas deschis, nu o listă de id-uri: la sute de
-  // firme lista ar depăși lungimea maximă a unei cereri.
-  const [{ data: stepVisits }, { data: memberRows }, { data: finished }] = await Promise.all([
-    supabase
-      .from("visits")
-      .select("id, agent_id")
-      .eq("org_id", orgId)
-      .is("next_step_done_at", null)
-      .not("next_step_date", "is", null),
-    echipa
-      ? supabase.from("memberships").select("user_id, full_name").eq("org_id", orgId)
-      : Promise.resolve({ data: [] as { user_id: string; full_name: string | null }[] }),
-    typeof incheiat === "string"
-      ? supabase
-          .from("visits")
-          .select("next_step_date, answers, clients(name)")
-          .eq("id", incheiat)
-          .maybeSingle()
-      : Promise.resolve({ data: null }),
-  ]);
   const stepOwner = new Map((stepVisits ?? []).map((v) => [v.id as string, v.agent_id as string | null]));
   const memberName = new Map((memberRows ?? []).map((m) => [m.user_id, m.full_name ?? "Fără nume"]));
 

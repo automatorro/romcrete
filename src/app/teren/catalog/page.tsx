@@ -1,4 +1,5 @@
 import { PageHeader } from "@/components/ui/page-header";
+import { ShowMore, shownCount } from "@/components/ui/show-more";
 import { requireOrg } from "@/lib/auth";
 import { formatSku, matchesWords, queryWords, searchIndex } from "@/lib/cautare-catalog";
 import { getDomains, matchesDomain } from "@/lib/domenii";
@@ -11,7 +12,8 @@ export const metadata = { title: "Catalog" };
 
 export default async function TerenCatalogPage(props: PageProps<"/teren/catalog">) {
   const { orgId } = await requireOrg();
-  const { q, cat, dom } = await props.searchParams;
+  const { q, cat, dom, n } = await props.searchParams;
+  const shown = shownCount(n);
   const search = typeof q === "string" ? q.trim() : "";
   const category = typeof cat === "string" ? cat : "";
   const domeniu = typeof dom === "string" ? dom : "";
@@ -105,7 +107,7 @@ export default async function TerenCatalogPage(props: PageProps<"/teren/catalog"
       </div>
 
       <ul className="mt-3 space-y-2">
-        {items.map((i) => (
+        {items.slice(0, shown).map((i) => (
           <li key={i.id} className="card p-3">
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
@@ -127,6 +129,12 @@ export default async function TerenCatalogPage(props: PageProps<"/teren/catalog"
           </li>
         ))}
       </ul>
+      <ShowMore
+        shown={shown}
+        total={items.length}
+        path="/teren/catalog"
+        params={{ q: search, cat: category, dom: domeniu }}
+      />
 
       {items.length === 0 ? (
         <p className="mt-3 text-sm text-neutral-500">Nicio poziție pentru filtrul ales.</p>

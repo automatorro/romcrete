@@ -6,6 +6,7 @@ import { ImportForm } from "@/app/(app)/clienti/import-form";
 import { DataList } from "@/components/ui/data-list";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
+import { ShowMore, shownCount } from "@/components/ui/show-more";
 import { requireOrg } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Client } from "@/lib/types";
@@ -14,7 +15,8 @@ export const metadata = { title: "Clienți" };
 
 export default async function ClientsPage(props: PageProps<"/clienti">) {
   const { orgId, role } = await requireOrg();
-  const { q } = await props.searchParams;
+  const { q, n } = await props.searchParams;
+  const shown = shownCount(n);
   const search = typeof q === "string" ? q.trim() : "";
 
   const supabase = await createClient();
@@ -98,7 +100,7 @@ export default async function ClientsPage(props: PageProps<"/clienti">) {
         />
       ) : (
         <DataList
-          rows={clients}
+          rows={clients.slice(0, shown)}
           rowKey={(c) => c.id}
           minWidth={640}
           title={(c) => (
@@ -131,6 +133,7 @@ export default async function ClientsPage(props: PageProps<"/clienti">) {
           )}
         />
       )}
+      <ShowMore shown={shown} total={clients.length} path="/clienti" params={{ q: search }} />
     </div>
   );
 }
