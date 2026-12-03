@@ -69,11 +69,44 @@ class Selectie(unittest.TestCase):
         self.assertNotIn("Husky", selectie.familie(POMPA)[1])
         self.assertIn("dublă membrană", selectie.familie(POMPA)[1])
 
+    def test_semnalul_de_impulsuri_nu_e_sistemul_pulse(self):
+        for nume in ("IM35 Stainless In Line Meter with Pulse Output", "Husky 1050 with Pulse Count",
+                     "Pulse Counter Kit", "Pulsation Dampener"):
+            self.assertFalse(selectie.sistem_pulse(produs("x", A, "y", nume)), nume)
+        for nume in ("Pulse® HUB", "Graco® Pulse® Fluid Defender®", "Pulse(R) Level Ultrasonic Cellular Tank Monitor"):
+            self.assertTrue(selectie.sistem_pulse(produs("x", A, "y", nume)), nume)
+
+    def test_rolurile_pulse(self):
+        cazuri = {
+            "Pulse software with a Keyloop software interface": "Programe și carduri",
+            "Pulse Mobile Hub Kit with Remote Antenna": "Comunicație",
+            "Pulse® Extender (EU) - Wall Mount": "Comunicație",
+            "Pulse Metered Dispense Valve for Oil Applications": "Pistoale de distribuție cu contor",
+            "Pulse Mobile Metered Dispense Valve for Oil": "Pistoale de distribuție cu contor",
+            "Pulse® Oil Bar Console": "Console și bare de distribuție",
+            "Pulse Tank Level Monitor Pressure (TLM) Kit - 1.0 bar": "Rezervoare și nivel",
+            "Pulse® Roll-Around Package - Meter with Rigid Extension": "Pachete cu pompă",
+            "Universal Pulse Asset kit with a 5:1 pump": "Pachete cu pompă",
+            "A universal controller for Pulse Pro": "Control la postul de lucru",
+            "Pulse® Pump Air Control - NPT": "Control la postul de lucru",
+        }
+        for nume, rol in cazuri.items():
+            self.assertEqual(selectie.rol_pulse(produs("x", A, "y", nume))[0], rol, nume)
+
+    def test_foaia_pulse(self):
+        hub = produs("25U972", A, "Controller Accessories", "Pulse® HUB")
+        with tempfile.TemporaryDirectory() as tmp:
+            carte = load_workbook(selectie.scrie([hub, POMPA], Path(tmp) / "s.xlsx"))
+            self.assertEqual(carte.sheetnames[0], "Pulse")
+            randuri = list(carte["Pulse"].iter_rows(min_row=2, values_only=True))
+            self.assertEqual([(r[0], r[2]) for r in randuri], [("Comunicație", "25U972")])
+            carte.close()
+
     def test_excel_cu_doua_foi(self):
         with tempfile.TemporaryDirectory() as tmp:
             cale = selectie.scrie([PULSE, SURUB, POMPA], Path(tmp) / "s.xlsx")
             carte = load_workbook(cale)
-            self.assertEqual(carte.sheetnames, ["Ce putem vinde", "Produse"])
+            self.assertEqual(carte.sheetnames, ["Pulse", "Ce putem vinde", "Produse"])
             coduri = [r[2] for r in carte["Produse"].iter_rows(min_row=2, values_only=True)]
             self.assertEqual(sorted(coduri), ["25V711", "P1"])
             familii = list(carte["Ce putem vinde"].iter_rows(min_row=2, values_only=True))

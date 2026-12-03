@@ -244,7 +244,9 @@ def cauta(page, termen: str, dest: Path) -> Path:
     jsonl.unlink(missing_ok=True)
 
     def adresa_pagina(numar: int) -> str:
-        return f"{BAZA}/search/?text={quote_plus(termen)}&page={numar}&pageSize={PE_PAGINA}"
+        # Forma din legăturile de paginare; cu doar „text=…&page=N” portalul repetă prima pagină.
+        t = quote_plus(termen)
+        return f"{BAZA}/search?q={t}%3Arelevance&text={t}&sort=relevance&pageSize={PE_PAGINA}&page={numar}"
 
     try:
         _citeste_lista(page, adresa_pagina, f"căutare {termen}", jsonl, dest / "erori.txt")

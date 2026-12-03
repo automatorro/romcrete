@@ -41,9 +41,14 @@ export default async function CatalogPage(props: PageProps<"/catalog">) {
         description="Produsele și serviciile pe care le poți adăuga pe ofertă cu un click."
         actions={
           role !== "agent" ? (
-            <Link href="/catalog/import" className="btn btn-secondary">
-              Import din magazin
-            </Link>
+            <>
+              <Link href="/catalog/import-fisier" className="btn btn-secondary">
+                Import din fișier
+              </Link>
+              <Link href="/catalog/import" className="btn btn-secondary">
+                Import din magazin
+              </Link>
+            </>
           ) : null
         }
       />

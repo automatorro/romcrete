@@ -19,6 +19,20 @@ DATE = Path(__file__).resolve().parent / "date"
 ACCESORII = "Components & Accessories"
 PULSE = re.compile(r"\bpulse\b", re.I)  # nu și „Pulsation”
 
+# Produse care doar dau un semnal în impulsuri: alt lucru decât sistemul Pulse.
+IMPULSURI = re.compile(r"pulse[ -]?(output|count|counter|feedback|signal|width)|reed", re.I)
+
+# Rolurile din sistemul Pulse; prima potrivire pe denumire câștigă.
+ROLURI = [
+    (r"software|fluid cards", "Programe și carduri", "Evidența consumului și legătura cu programul service-ului."),
+    (r"dispense valve", "Pistoale de distribuție cu contor", "Măsoară uleiul sau antigelul dat la fiecare lucrare."),
+    (r"oil bar", "Console și bare de distribuție", "Punct fix de distribuție în atelier."),
+    (r"roll-around|asset kit|package", "Pachete cu pompă", "Ansamblu gata de folosit, cu pompă."),
+    (r"tank|level|\bTLM\b|defender", "Rezervoare și nivel", "Urmăresc nivelul din rezervoare."),
+    (r"\bhub\b|extender|antenna", "Comunicație", "Leagă wireless componentele de program."),
+    (r"controller|starter kit|control", "Control la postul de lucru", "Comandă și autorizează distribuția."),
+]
+
 # Management și distribuție de fluide: se recunosc după denumire, oriunde le-ar pune portalul.
 DUPA_NUME = [
     (re.compile(r"preset meter|dispense meter|metered dispense|[Mm]atrix"),
@@ -146,12 +160,22 @@ def _regula_accesorii(produs: dict) -> tuple | None:
     return None
 
 
+def sistem_pulse(produs: dict) -> bool:
+    nume = produs.get("denumire", "").replace("(R)", "")
+    return bool(PULSE.search(nume)) and not IMPULSURI.search(nume)
+
+
+def rol_pulse(produs: dict) -> tuple[str, str]:
+    nume = produs.get("denumire", "")
+    return next(((rol, folos) for model, rol, folos in ROLURI if re.search(model, nume, re.I)), ("Altele", ""))
+
+
 def _dupa_nume(produs: dict) -> tuple | None:
     return next((f for model, f in DUPA_NUME if model.search(produs.get("denumire", ""))), None)
 
 
 def tine(produs: dict) -> bool:
-    if PULSE.search(produs.get("denumire", "")) or _dupa_nume(produs):
+    if sistem_pulse(produs) or _dupa_nume(produs):
         return True
     categorie = produs.get("categorie", "")
     if categorie == ACCESORII:
@@ -165,7 +189,7 @@ def tine(produs: dict) -> bool:
 def familie(produs: dict) -> tuple[str, str, str, str]:
     """(domeniu, familie, la ce folosește, cine ar cere)."""
     categorie = produs.get("categorie", "")
-    if PULSE.search(produs.get("denumire", "")) and categorie != "Pumps & Packages":
+    if sistem_pulse(produs):
         return ("Service auto și flote", "Pulse: gestionarea uleiului și a fluidelor",
                 "Evidența consumului de ulei și a nivelului din rezervoare, cu echipamente conectate.",
                 "Service-uri auto, reprezentanțe, flote")
@@ -214,8 +238,18 @@ def scrie(produse: list[dict], cale: Path) -> Path:
                       "\n".join(f"{p['cod']}: {p.get('denumire', '')}" for p in exemple)])
 
     carte = Workbook()
-    prima = carte.active
-    prima.title = "Ce putem vinde"
+    pulse = sorted(
+        ([*rol_pulse(p), p["cod"], p.get("denumire"), p.get("adresa")] for p in produse if sistem_pulse(p)),
+        key=lambda r: (r[0] == "Altele", r[0], r[3]),
+    )
+    if pulse:
+        foaie = carte.active
+        foaie.title = "Pulse"
+        _foaie(foaie, ["Rol", "La ce folosește", "Cod", "Denumire", "Adresa"], pulse, [36, 55, 14, 95, 50])
+        prima = carte.create_sheet("Ce putem vinde")
+    else:
+        prima = carte.active
+        prima.title = "Ce putem vinde"
     _foaie(prima, ["Domeniu", "Familie", "La ce folosește", "Cine ar cere", "Câte", "Exemple de coduri"],
            sumar, [24, 40, 55, 40, 8, 90])
     for linie in prima.iter_rows(min_row=2):
@@ -231,7 +265,11 @@ def scrie(produse: list[dict], cale: Path) -> Path:
 
 
 def main() -> int:
-    produse = list(incarca(DATE / "produse.jsonl").values())
+    # Listele citite, plus ce au găsit în plus căutările.
+    toate = incarca(DATE / "produse.jsonl")
+    for cautare in sorted(DATE.glob("cautare-*.jsonl")):
+        toate.update(incarca(cautare))
+    produse = list(toate.values())
     if not produse:
         print("Nu există date. Rulează întâi: python extrage.py liste")
         return 1

@@ -38,6 +38,11 @@ def pagina_lista(n):
     return f"{CAT}?q=%3Aname-asc&page={n}&pageSize={extrage.PE_PAGINA}"
 
 
+def pagina_cautare(q, text, n):
+    """Forma din legăturile de paginare ale portalului; cu alta, întoarce mereu prima pagină."""
+    return f"{B}/search?q={q}%3Arelevance&text={text}&sort=relevance&pageSize={extrage.PE_PAGINA}&page={n}"
+
+
 class FaraBrowser(unittest.TestCase):
     def test_categoriile_fara_produse_se_sar(self):
         toate = [(f"{B}/c/root", ""), (f"{B}/Brochures/c/Node-494", "Brochures"), (CAT, "C")]
@@ -209,8 +214,8 @@ class CuBrowser(unittest.TestCase):
 
     def test_cautare_arata_ce_nu_aveam(self):
         extrage.adauga(self.dir / "produse.jsonl", {"cod": "A1"})
-        adresa = f"{B}/search/?text=Pulse+Pro&page={{}}&pageSize={extrage.PE_PAGINA}"
-        mock.patch.dict(PAGINI, {adresa.format(0): lista(2, "A1"), adresa.format(1): lista(2, "Z9")}).start()
+        adresa = lambda n: pagina_cautare("Pulse+Pro", "Pulse+Pro", n)
+        mock.patch.dict(PAGINI, {adresa(0): lista(2, "A1"), adresa(1): lista(2, "Z9")}).start()
         cale = extrage.cauta(self.page, "Pulse Pro", self.dir)
         self.assertEqual(cale.name, "cautare-pulse-pro.xlsx")
         carte = load_workbook(cale)
@@ -225,15 +230,15 @@ class CuBrowser(unittest.TestCase):
             carduri = lista(0, *coduri).split(">", 1)[1].rsplit("</div>", 1)[0]
             return f"<p>Showing 1-1 of 2 results</p><ul class='product__listing product__grid'>{carduri}</ul>"
 
-        adresa = f"{B}/search/?text=Pulse&page={{}}&pageSize={extrage.PE_PAGINA}"
-        mock.patch.dict(PAGINI, {adresa.format(0): rezultate("A1"), adresa.format(1): rezultate("B2")}).start()
+        adresa = lambda n: pagina_cautare("Pulse", "Pulse", n)
+        mock.patch.dict(PAGINI, {adresa(0): rezultate("A1"), adresa(1): rezultate("B2")}).start()
         cale = extrage.cauta(self.page, "Pulse", self.dir)
         coduri = [r[1] for r in load_workbook(cale).active.iter_rows(min_row=2, values_only=True)]
         self.assertEqual(sorted(coduri), ["A1", "B2"])
         self.assertFalse((self.dir / "erori.txt").exists())
 
     def test_cautare_cu_alta_pagina_o_salveaza_pentru_calibrare(self):
-        adresa = f"{B}/search/?text=Pulse&page=0&pageSize={extrage.PE_PAGINA}"
+        adresa = pagina_cautare("Pulse", "Pulse", 0)
         mock.patch.dict(PAGINI, {adresa: "<p>altfel de pagină, €1,712.40</p>"}).start()
         with self.assertRaises(RuntimeError):
             extrage.cauta(self.page, "Pulse", self.dir)
