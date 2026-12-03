@@ -51,16 +51,23 @@ def scrie_excel(randuri: list[dict], cale: Path) -> Path:
     foaie.append(COLOANE)
     for rand in randuri:
         foaie.append([rand.get(c) for c in COLOANE])
-    # Un text care începe cu „=” rămâne text, nu devine formulă.
-    for linie in foaie.iter_rows(min_row=2):
-        for celula in linie:
-            if isinstance(celula.value, str):
-                celula.data_type = "s"
+    text_ramane_text(foaie)
     foaie.freeze_panes = "B2"
     foaie.auto_filter.ref = foaie.dimensions
     for litera, latime in zip("ABCDEFGHIJ", (14, 60, 28, 40, 60, 14, 9, 40, 40, 18)):
         foaie.column_dimensions[litera].width = latime
+    return salveaza(carte, cale)
 
+
+def text_ramane_text(foaie) -> None:
+    """Un text care începe cu „=” rămâne text, nu devine formulă."""
+    for linie in foaie.iter_rows(min_row=2):
+        for celula in linie:
+            if isinstance(celula.value, str):
+                celula.data_type = "s"
+
+
+def salveaza(carte: Workbook, cale: Path) -> Path:
     cale.parent.mkdir(parents=True, exist_ok=True)
     try:
         carte.save(cale)

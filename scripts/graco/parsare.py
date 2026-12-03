@@ -4,7 +4,7 @@ Din prețuri se citește doar „List price”. Prețul net și discountul nu se
 """
 
 import re
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 COD = re.compile(r"Product number\s*:?\s*([A-Za-z0-9][A-Za-z0-9\-./]*)", re.I)
 PRET_LISTA = re.compile(r"List price\s*:?\s*(?:€|EUR)?\s*(\d[\d.,]*\d|\d)", re.I)
@@ -47,8 +47,23 @@ def adresa_categorie(url: str) -> bool:
 
 
 def adresa_produs(url: str) -> bool:
-    # Presupunere (forma obișnuită a platformei), de confirmat la sondaj.
-    return "/p/" in urlsplit(url).path
+    """Forma din portal: …/Categorie/Subcategorie/Nume/p?productCode=19M410."""
+    parti = urlsplit(url)
+    return parti.path.endswith("/p") and "productCode=" in parti.query
+
+
+def rand_din_lista(cod: str, denumire: str, adresa: str, poza: str) -> dict:
+    """Un produs așa cum apare într-o listă. Categoriile vin din adresa lui."""
+    cale = [unquote(p.replace("-", " ")) for p in urlsplit(adresa).path.split("/") if p]
+    cale = cale[:-2]  # fără numele produsului și „p”
+    return {
+        "cod": cod.strip().upper(),
+        "denumire": denumire.strip(),
+        "categorie": cale[0] if cale else "",
+        "subcategorie": " / ".join(cale[1:]),
+        "adresa": adresa,
+        "poza": poza,
+    }
 
 
 _SUMA = r"\d(?:[\d.,\xa0 ]*\d)?"

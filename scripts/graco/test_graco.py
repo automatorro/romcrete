@@ -5,7 +5,7 @@ from unittest import mock
 
 from openpyxl import Workbook, load_workbook
 
-from parsare import adresa_categorie, adresa_produs, ascunde_preturi, citeste_produs, total_rezultate
+from parsare import adresa_categorie, adresa_produs, ascunde_preturi, citeste_produs, rand_din_lista, total_rezultate
 from stare import COLOANE, adauga, incarca, scrie_excel
 
 TEXT = """0.9 M (3 ft) Insulated Heated Hose
@@ -49,8 +49,19 @@ class Parsare(unittest.TestCase):
     def test_adrese(self):
         self.assertTrue(adresa_categorie("https://partnerportal.graco.com/Components/c/Components"))
         self.assertFalse(adresa_categorie("https://partnerportal.graco.com/cart"))
-        self.assertTrue(adresa_produs("https://partnerportal.graco.com/A/B/Hose/p/19M410"))
+        self.assertTrue(adresa_produs("https://partnerportal.graco.com/A/B/Hose/p?productCode=19M410"))
         self.assertFalse(adresa_produs("https://partnerportal.graco.com/Components/c/Components"))
+
+    def test_rand_din_lista(self):
+        adresa = "https://partnerportal.graco.com/Components-%26-Accessories/Hose%2C-Pipe/Hoses/Heated-Hose/p?productCode=19M410"
+        r = rand_din_lista("19m410", " Heated Hose ", adresa, "https://partnerportal.graco.com/medias/a.jpg")
+        self.assertEqual(r["cod"], "19M410")
+        self.assertEqual(r["denumire"], "Heated Hose")
+        self.assertEqual(r["categorie"], "Components & Accessories")
+        self.assertEqual(r["subcategorie"], "Hose, Pipe / Hoses")
+        self.assertEqual(r["adresa"], adresa)
+        self.assertEqual(r["poza"], "https://partnerportal.graco.com/medias/a.jpg")
+        self.assertNotIn("pret_lista_eur", r)
 
     def test_ascunde_preturi(self):
         html = (

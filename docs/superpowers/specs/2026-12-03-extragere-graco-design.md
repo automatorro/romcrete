@@ -52,3 +52,10 @@ Importul în aplicație. Îl proiectăm după ce vedem datele reale: cursul EUR�
 ## Risc asumat
 
 Condițiile portalului declară informațiile confidențiale și limitează folosirea la activitatea de distribuitor. Extragerea automată nu e menționată în textul citit. Riscul privește contul și relația de distribuție; un OK scris de la Graco îl reduce.
+
+## Schimbări după sondaj (3 decembrie 2026, aprobate)
+
+- Scopul precizat: să se știe ce se poate vinde (exemplul care a pornit cererea: Pulse, monitorizarea consumului de ulei), nu un catalog complet gata de ofertare.
+- Se citesc doar listele (cod, denumire, categorie, subcategorie, poză, adresă). Prețul de listă și descrierea nu se mai citesc din paginile produselor; întâi se verifică Pricing → Price files.
+- `selectie.py` scrie `date/ce-putem-vinde.xlsx`: familii pe domenii și produsele păstrate. Rămâne ce poate cere un client de sine stătător; din accesorii intră ce are „Pulse” în nume, controlere, contoare, senzori de nivel, agitatoare, ungere centralizată, încălzitoare, compresoare.
+- Pasul 4 din plan (detaliile fiecărui produs) este suspendat.
