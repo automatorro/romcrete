@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# extragerea din portalul Graco: date confidentiale
+/scripts/graco/date/
+__pycache__/
