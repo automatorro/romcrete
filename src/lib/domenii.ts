@@ -103,6 +103,7 @@ export function matchesDomain(
   domain: Domain | null,
   item: { category: string | null; tech_type?: string | null },
 ): boolean {
+  if (domain?.id === "auto_fluide") return Boolean(item.category?.startsWith("Pulse — "));
   if (domain?.id === "auto" && item.category?.startsWith("Pulse — ")) return true;
   if (!domain || domain.pump_categories.length === 0) return true;
   if (!item.category || !domain.pump_categories.includes(item.category)) return false;

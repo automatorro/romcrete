@@ -20,6 +20,16 @@ export const REMOVED_VISIT_QUESTION_IDS = new Set([
   "plata",
 ]);
 
+const FLUID_SERVICE_IRRELEVANT_GROUPS = new Set([
+  "tip",
+  "faza",
+  "mod",
+  "materiale",
+  "scule",
+  "supr",
+  "santier",
+]);
+
 const visibleIn = (domainId: string | null, domains?: string[] | null) =>
   !domainId || !domains || domains.length === 0 || domains.includes(domainId);
 
@@ -87,6 +97,7 @@ export const getQuestionCatalogue = cache(
       ...s,
       groups: (groups ?? [])
         .filter((g) => g.section_id === s.id && visibleIn(domainId, g.domains))
+        .filter((g) => domainId !== "auto_fluide" || !FLUID_SERVICE_IRRELEVANT_GROUPS.has(g.id))
         .map(
           (g): QuestionGroup => ({
             ...g,

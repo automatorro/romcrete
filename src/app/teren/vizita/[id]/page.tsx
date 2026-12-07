@@ -169,7 +169,7 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
         încheia vizita. Prima secțiune se completează în 20 de secunde; restul, în mașină.
       </p>
 
-      {domain?.id === "auto" ? (
+      {domain?.id === "auto_fluide" ? (
         <section className="card mb-3 border-l-4 border-brand-600 p-3.5">
           <h2 className="text-sm font-semibold">Discuție de descoperire: Pulse Pro</h2>
           <p className="mt-1 text-sm text-neutral-600">

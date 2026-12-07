@@ -19,7 +19,7 @@ select auth.uid(), id, 'owner' from public.organizations where name = 'Romcrete 
 insert into public._d select 'org', id::text from public.organizations where name = 'Romcrete Domenii';
 
 \echo '--- 1. toate domeniile au unitate, randament și categorii de catalog ---'
-\echo '    (aștept 8 domenii, niciunul fără unitate sau cu randament sub 1)'
+\echo '    (aștept 9 domenii, niciunul fără unitate sau cu randament sub 1)'
 select count(*) as domenii,
        count(*) filter (where unit is null or unit_short is null) as fara_unitate,
        count(*) filter (where productivity_factor <= 1)           as randament_gresit,
@@ -27,7 +27,7 @@ select count(*) as domenii,
 from public.domains;
 
 \echo '--- 2. fiecare domeniu are întrebările lui de producție și de preț ---'
-\echo '    (aștept cel puțin 4 intervale de producție și 4 de manoperă, plus alimentare, peste tot)'
+\echo '    (auto_fluide nu măsoară producția de aplicare; alimentarea apare în toate domeniile)'
 select d.id,
        (select count(*) from public.question_options o
          where o.group_id = 'supr' and o.domains @> array[d.id]) as intervale_productie,
