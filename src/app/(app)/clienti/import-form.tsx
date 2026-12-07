@@ -52,7 +52,7 @@ export function ImportForm({ action, domains }: Props) {
       </p>
 
       <div>
-        <label className="label" htmlFor="import-domain">Domeniul standard implicit *</label>
+        <label className="label" htmlFor="import-domain">Domeniul de activitate implicit *</label>
         <select id="import-domain" name="domain" required defaultValue="" className="input">
           <option value="" disabled>Alege domeniul…</option>
           {domains.map((domain) => (

@@ -62,7 +62,7 @@ export async function startVisit(formData: FormData) {
     const domainId = String(formData.get("domain") ?? "").trim();
     const domains = await getDomains(orgId);
     if (!domains.some((domain) => domain.id === domainId)) {
-      redirect(`/teren/vizita/noua?nou=1&eroare=${encodeURIComponent("Alege domeniul standard pentru întrebările vizitei.")}`);
+      redirect(`/teren/vizita/noua?nou=1&eroare=${encodeURIComponent("Alege domeniul de activitate pentru întrebările vizitei.")}`);
     }
 
     const { data: created, error } = await supabase

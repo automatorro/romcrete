@@ -88,7 +88,7 @@ export default async function VizitaNouaPage(props: PageProps<"/teren/vizita/nou
               ))}
             </div>
             <p className="mt-1.5 text-xs text-neutral-500">
-              Alege domeniul standard cel mai apropiat. Activitatea exactă o poți descrie liber mai sus;
+              Alege domeniul cel mai apropiat. Detaliile le poți scrie liber mai sus;
               alegerea de aici controlează întrebările, unitatea și produsele sugerate.
             </p>
           </fieldset>

@@ -36,19 +36,19 @@ export function ClientForm({ action, client, domains, submitLabel = "Salvează",
     <form key={formKey} action={formAction} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label" htmlFor="domain">Set de întrebări și produse *</label>
+          <label className="label" htmlFor="domain">Domeniul de activitate *</label>
           <select id="domain" name="domain" required defaultValue={client?.domain ?? ""} className="input">
-            <option value="" disabled>Alege domeniul standard…</option>
+            <option value="" disabled>Alege domeniul…</option>
             {domains.map((domain) => (
               <option key={domain.id} value={domain.id}>{domain.label}</option>
             ))}
           </select>
           <p className="mt-1 text-xs text-neutral-500">
-            Alege modelul cel mai apropiat; numele specific al activității se păstrează în câmpul următor.
+            Alege-l pe cel mai apropiat; de el depind întrebările din vizită și produsele propuse.
           </p>
         </div>
         <div>
-          <label className="label" htmlFor="activity_domain">Activitate / specializare (scrii tu)</label>
+          <label className="label" htmlFor="activity_domain">Detalii despre activitate (opțional)</label>
           <input
             id="activity_domain"
             name="activity_domain"

@@ -90,7 +90,7 @@ export async function importClientsFromFile(
   const domainId = String(formData.get("domain") ?? "").trim();
   const domains = await getDomains(orgId);
   if (!domains.some((domain) => domain.id === domainId)) {
-    return { error: "Alege domeniul standard pentru firmele din acest fișier." };
+    return { error: "Alege domeniul de activitate pentru firmele din acest fișier." };
   }
 
   const file = formData.get("file");

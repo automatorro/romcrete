@@ -13,7 +13,7 @@ export type ImportField = (typeof IMPORT_FIELDS)[number];
 export const TEMPLATE_HEADERS: Record<ImportField, string> = {
   name: "Denumire",
   domain: "Domeniu",
-  activity_domain: "Domeniu de activitate",
+  activity_domain: "Detalii activitate",
   cui: "CUI",
   reg_com: "Nr. Reg. Com.",
   contact_person: "Persoană de contact",

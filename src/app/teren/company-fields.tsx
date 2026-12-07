@@ -54,7 +54,7 @@ export function CompanyFields({
     <>
       {domains ? (
         <div>
-          <label className="label" htmlFor={`${idPrefix}domain`}>Set de întrebări și produse</label>
+          <label className="label" htmlFor={`${idPrefix}domain`}>Domeniul de activitate</label>
           <select
             id={`${idPrefix}domain`}
             name="domain"
@@ -62,7 +62,7 @@ export function CompanyFields({
             defaultValue={domainId ?? ""}
             className="input"
           >
-            <option value="" disabled>Alege domeniul standard…</option>
+            <option value="" disabled>Alege domeniul…</option>
             {domains.map((domain) => (
               <option key={domain.id} value={domain.id}>{domain.label}</option>
             ))}
@@ -92,7 +92,7 @@ export function CompanyFields({
       ))}
       <div>
         <label className="label" htmlFor={`${idPrefix}activity_domain`}>
-          Activitate / specializare (scrii tu)
+          Detalii despre activitate (opțional)
         </label>
         <input
           id={`${idPrefix}activity_domain`}
