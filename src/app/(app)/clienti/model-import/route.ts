@@ -38,7 +38,7 @@ export async function GET() {
   ws.addRow({
     name: "Service Auto Exemplu SRL",
     domain: "auto_fluide",
-    activity_domain: "Service auto — managementul fluidelor",
+    activity_domain: "Schimb de ulei și mecanică",
     cui: "RO12345678",
     reg_com: "J12/345/2020",
     contact_person: "Ion Popescu",

@@ -15,6 +15,7 @@ import { getClientHistory } from "@/lib/istoric-firma";
 import { getQuestionCatalogue, optionLabel } from "@/lib/questions";
 import { computePayback, demandFrom } from "@/lib/amortizare";
 import { recommendFluids } from "@/lib/recomandare-fluide";
+import { isGroupVisible } from "@/lib/servicii-auto";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatMoney, formatNumber } from "@/lib/totals";
 import {
@@ -289,7 +290,7 @@ export default async function FirmaPage(props: PageProps<"/teren/firma/[id]">) {
           <div className="card p-3.5">
             <dl className="space-y-2 text-sm">
               {allGroups
-                .filter((g) => g.kind === "single" || g.kind === "multi")
+                .filter((g) => (g.kind === "single" || g.kind === "multi") && isGroupVisible(g.id, state.answers))
                 .map((g) => {
                   const v = state.answers[g.id];
                   const text = Array.isArray(v)

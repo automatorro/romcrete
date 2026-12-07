@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { finishVisit, saveVisit } from "@/app/teren/actions";
 import { STEP_WITHOUT_DATE, quickDates, shortDay } from "@/lib/agenda";
 import { matchesWords, queryWords, searchIndex } from "@/lib/cautare-catalog";
+import { isGroupVisible } from "@/lib/servicii-auto";
 import type { MatchLevel, MaterialSuggestions } from "@/lib/materiale";
 import { formatCatalogPrice } from "@/lib/totals";
 import type { Answers, Notes, QuestionGroup, QuestionSection } from "@/lib/teren";
@@ -274,17 +275,18 @@ export function VisitForm({ visitId, sections, pumps, suggestions, today, initia
       </div>
 
       {sections.map((s) => {
-        const completate = s.groups.reduce((n, g) => n + (filled(g) ? 1 : 0), 0);
+        const groups = s.groups.filter((g) => isGroupVisible(g.id, form.answers));
+        const completate = groups.reduce((n, g) => n + (filled(g) ? 1 : 0), 0);
         return (
           <details key={s.id} className="sec" open={s.open_by_default}>
             <summary>
               {s.title}
               <span className="ml-auto text-xs font-normal text-neutral-500">
-                {completate}/{s.groups.length}
+                {completate}/{groups.length}
               </span>
             </summary>
             <div className="pb-3.5">
-              {s.groups.map((g) => (
+              {groups.map((g) => (
                 <fieldset key={g.id} id={`grup-${g.id}`} className="mt-4 scroll-mt-4 first:mt-1">
                   <legend className="mb-1.5 text-sm text-neutral-500">{g.label}</legend>
 

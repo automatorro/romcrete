@@ -169,27 +169,6 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
         încheia vizita. Prima secțiune se completează în 20 de secunde; restul, în mașină.
       </p>
 
-      {domain?.id === "auto_fluide" ? (
-        <section className="card mb-3 border-l-4 border-brand-600 p-3.5">
-          <h2 className="text-sm font-semibold">Discuție de descoperire: Pulse Pro</h2>
-          <p className="mt-1 text-sm text-neutral-600">
-            Începe cu fluxul actual, nu cu prezentarea produsului. Scopul este să afli dacă există
-            pierderi, lipsă de control sau timp consumat la gestionarea fluidelor.
-          </p>
-          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
-            <li>„Ce fluide gestionați și cum le dozați / distribuiți astăzi?”</li>
-            <li>„Cum urmăriți consumul pe mașină, comandă de service sau mecanic?”</li>
-            <li>„Unde apar probleme: pierderi, dozare greșită, stocuri, evidență sau timp?”</li>
-            <li>„Câte puncte de lucru și utilizatori ar folosi sistemul? Ce volum aveți într-o zi obișnuită?”</li>
-            <li>„Ce criterii ar justifica investiția și când ați vrea să schimbați procesul? Cine decide?”</li>
-          </ul>
-          <p className="mt-2 text-xs text-neutral-500">
-            Notează fluidul, procesul actual, problema concretă, volumul și persoana care decide.
-            Apoi propune demonstrație sau ofertă doar pentru nevoia confirmată.
-          </p>
-        </section>
-      ) : null}
-
       <QuoteBridge visitId={visit.id} models={visit.pump_skus?.length ?? 0} quote={quoteRow} />
 
       <VisitForm

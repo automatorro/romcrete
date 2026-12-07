@@ -19,7 +19,7 @@ select auth.uid(), id, 'owner' from public.organizations where name = 'Romcrete 
 insert into public._d select 'org', id::text from public.organizations where name = 'Romcrete Domenii';
 
 \echo '--- 1. toate domeniile au unitate, randament și categorii de catalog ---'
-\echo '    (aștept 9 domenii, niciunul fără unitate sau cu randament sub 1)'
+\echo '    (aștept 8 domenii, niciunul fără unitate sau cu randament sub 1)'
 select count(*) as domenii,
        count(*) filter (where unit is null or unit_short is null) as fara_unitate,
        count(*) filter (where productivity_factor <= 1)           as randament_gresit,
@@ -27,7 +27,7 @@ select count(*) as domenii,
 from public.domains;
 
 \echo '--- 2. fiecare domeniu are întrebările lui de producție și de preț ---'
-\echo '    (auto_fluide nu măsoară producția de aplicare; alimentarea apare în toate domeniile)'
+\echo '    (auto_fluide nu măsoară producția de aplicare; alimentarea nu apare în ateliere)'
 select d.id,
        (select count(*) from public.question_options o
          where o.group_id = 'supr' and o.domains @> array[d.id]) as intervale_productie,
@@ -45,12 +45,12 @@ order by d.position;
 do $$ begin
   if exists (
     select 1 from public.domains d
-    where not exists (
+    where d.id not in ('auto', 'auto_fluide', 'lemn') and not exists (
       select 1 from public.question_groups g
       where g.id = 'alimentare' and g.domains @> array[d.id]
     )
   ) then
-    raise exception 'Întrebarea despre alimentare trebuie să apară în toate domeniile';
+    raise exception 'Întrebarea despre alimentare trebuie să apară în domeniile cu șantier';
   end if;
 end $$;
 

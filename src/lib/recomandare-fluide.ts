@@ -1,25 +1,44 @@
+import { nothingToSell, servicesOf } from "./servicii-auto";
 import type { Answers } from "./teren";
 
 /**
- * Ce e de făcut cu un service auto, din răspunsurile despre fluide.
+ * Ce îi propui unui service auto, pe fiecare serviciu pe care îl are.
  * Pragurile sunt ipoteze, de corectat după primele vizite.
  */
 export function recommendFluids(a: Answers): string[] {
-  const out: string[] = [];
-  const posturi = String(a.fl_posturi ?? "");
-  const dedicat = a.fl_program === "dedicat";
+  if (nothingToSell(a)) return ["Nu avem ce să-i vindem acum."];
 
-  if (a.fl_pierderi === "banuieste" || a.fl_pierderi === "nustiu") {
-    out.push("Întâi măsurați 30 de zile: ulei cumpărat vs. ulei facturat.");
+  const out: string[] = [];
+  const services = servicesOf(a);
+  const is = (key: string, ...values: string[]) => values.includes(String(a[key] ?? ""));
+
+  if (services.includes("ulei")) {
+    const add = (text: string) => out.push(`Ulei: ${text}`);
+    if (is("fl_pierderi", "banuieste", "nustiu")) add("întâi măsurați 30 de zile ulei cumpărat vs. facturat.");
+    if (is("fl_livrare", "bidoane")) add("pompe pe butoi sau tamburi cu furtun.");
+    if (is("fl_posturi", "p610", "p10p")) add("Pulse Pro, cu monitorizarea rezervoarelor.");
+    else if (is("fl_posturi", "p12", "p35")) add("pornire cu contoare, pe un singur post.");
+    if (is("fl_evidenta", "program")) add("integrarea cu programul lor merge la echipa tehnică.");
+    if (is("fl_tancuri", "ochi")) add("monitorizarea nivelului în tancuri.");
+    if (is("fl_uzat", "tavi")) add("colector mobil pentru uleiul uzat.");
   }
-  if (dedicat || posturi === "p610" || posturi === "p10p") {
-    out.push("Propune Pulse Pro, cu monitorizarea rezervoarelor.");
-  } else if (posturi === "p12" || posturi === "p35") {
-    out.push("Propune pornirea cu contoare pe 1–2 uleiuri, pe un singur post.");
+  if (services.includes("mecanica")) {
+    if (is("gr_cum", "manuala")) out.push("Gresare: pompă pneumatică pe butoi.");
+    else if (is("gr_cum", "pneumatica") && is("gr_des", "zilnic")) out.push("Gresare: instalație cu tambur.");
   }
-  if (dedicat) out.push("Integrarea cu programul lor de service merge la echipa tehnică.");
-  if (["hala", "extindere", "renovare"].includes(String(a.fl_lucrari ?? ""))) {
-    out.push("De urmărit acum: traseele de fluide se pun odată cu lucrările din atelier.");
+  if (services.includes("adblue")) {
+    if (is("ab_cum", "bidoane", "vrea")) out.push("AdBlue: pompă și contor.");
+    else if (is("ab_cum", "butoi") && is("ab_cant", "mare")) out.push("AdBlue: instalație fixă cu contor.");
+  }
+  if (services.includes("vopsitorie")) {
+    if (is("vp_pistoale", "cupa")) out.push("Vopsitorie: pistol HVLP sau air-assisted.");
+    if (is("vp_cabina", "nu", "veche")) out.push("Vopsitorie: cabină de vopsit.");
+  }
+  if (services.includes("anticoroziv") && is("ac_cum", "cupa", "extern")) {
+    out.push("Anticoroziv: pompă pe butoi cu pistol.");
+  }
+  if (services.length && is("fl_lucrari", "hala", "extindere", "renovare")) {
+    out.push("De urmărit acum: instalațiile se pun odată cu lucrările din atelier.");
   }
   return out;
 }

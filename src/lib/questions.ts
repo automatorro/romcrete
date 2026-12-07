@@ -17,6 +17,8 @@ export const REMOVED_VISIT_QUESTION_IDS = new Set([
   "atragere",
   "manopera",
   "accCat",
+  "fl_fluide",
+  "fl_program",
 ]);
 
 const FLUID_SERVICE_IRRELEVANT_GROUPS = new Set([

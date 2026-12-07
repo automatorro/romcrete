@@ -1,41 +1,48 @@
 import assert from "node:assert/strict";
+import { register } from "node:module";
 import { test } from "node:test";
 
-import { recommendFluids } from "../src/lib/recomandare-fluide.ts";
+// Node nu completează singur extensia „.ts” la importurile din cod.
+register(
+  "data:text/javascript," +
+    encodeURIComponent(
+      "export const resolve = (s, c, next) => next(/^\\.\\.?\\//.test(s) && !/\\.\\w+$/.test(s) ? s + '.ts' : s, c);",
+    ),
+);
+const { recommendFluids } = await import("../src/lib/recomandare-fluide.ts");
+const { isGroupVisible } = await import("../src/lib/servicii-auto.ts");
 
-test("fără răspunsuri nu recomandă nimic", () => {
+const text = (a) => recommendFluids(a).join(" | ");
+
+test("fără servicii bifate nu recomandă nimic", () => {
   assert.deepEqual(recommendFluids({}), []);
 });
 
-test("pierdere bănuită sau necunoscută cere întâi măsurarea", () => {
-  for (const fl_pierderi of ["banuieste", "nustiu"]) {
-    assert.match(recommendFluids({ fl_pierderi })[0], /30 de zile/);
-  }
-  assert.deepEqual(recommendFluids({ fl_pierderi: "stie" }), []);
+test("doar servicii fără produse", () => {
+  assert.deepEqual(recommendFluids({ fl_servicii: ["itp", "electrica"] }), ["Nu avem ce să-i vindem acum."]);
 });
 
-test("atelier mic pornește cu contoare pe un post", () => {
-  for (const fl_posturi of ["p12", "p35"]) {
-    assert.match(recommendFluids({ fl_posturi }).join(" "), /un singur post/);
-  }
+test("întrebările apar numai pentru serviciile bifate", () => {
+  assert.equal(isGroupVisible("vp_cabina", { fl_servicii: ["ulei"] }), false);
+  assert.equal(isGroupVisible("fl_tancuri", { fl_servicii: ["ulei"] }), true);
+  assert.equal(isGroupVisible("fl_posturi", {}), true);
 });
 
-test("peste 5 posturi propune Pulse Pro", () => {
-  for (const fl_posturi of ["p610", "p10p"]) {
-    assert.match(recommendFluids({ fl_posturi }).join(" "), /Pulse Pro/);
-  }
+test("recomandă numai pe serviciile bifate", () => {
+  const a = { fl_servicii: ["adblue"], ab_cum: "bidoane", vp_cabina: "nu", fl_pierderi: "nustiu" };
+  assert.equal(text(a), "AdBlue: pompă și contor.");
 });
 
-test("programul dedicat bate mărimea atelierului și cere echipa tehnică", () => {
-  const text = recommendFluids({ fl_posturi: "p12", fl_program: "dedicat" }).join(" ");
-  assert.match(text, /Pulse Pro/);
-  assert.match(text, /echipa tehnică/);
-  assert.doesNotMatch(text, /un singur post/);
+test("ulei: mărimea atelierului alege soluția", () => {
+  assert.match(text({ fl_servicii: ["ulei"], fl_posturi: "p610" }), /Pulse Pro/);
+  assert.match(text({ fl_servicii: ["ulei"], fl_posturi: "p35" }), /un singur post/);
+  assert.match(text({ fl_servicii: ["ulei"], fl_tancuri: "ochi" }), /tancuri/);
 });
 
-test("lucrările planificate fac firma de urmărit acum", () => {
-  for (const fl_lucrari of ["hala", "extindere", "renovare"]) {
-    assert.match(recommendFluids({ fl_lucrari }).join(" "), /acum/);
-  }
-  assert.deepEqual(recommendFluids({ fl_lucrari: "nimic" }), []);
+test("fiecare serviciu vandabil are propunerea lui", () => {
+  const a = {
+    fl_servicii: ["mecanica", "vopsitorie", "anticoroziv"],
+    gr_cum: "manuala", vp_pistoale: "cupa", ac_cum: "extern",
+  };
+  assert.match(text(a), /Gresare.*Vopsitorie.*Anticoroziv/);
 });

@@ -1,3 +1,4 @@
+import { nothingToSell, servicesOf } from "./servicii-auto";
 import type { Answers } from "./teren";
 
 /**
@@ -11,6 +12,7 @@ export const BARRIERS = {
   plata: { label: "Nu știe cum plătește", action: "Discută rate sau leasing." },
   pas: { label: "N-a acceptat un pas concret", action: "Propune demonstrația, cu dată." },
   cere: { label: "De cerut comanda", action: "Cere comanda." },
+  faraProdus: { label: "Nu avem ce vinde", action: "Revino dacă își adaugă servicii noi." },
   comandat: { label: "Comandă confirmată", action: "Urmărește livrarea și punerea în funcțiune." },
 } as const;
 
@@ -20,10 +22,12 @@ export function nextBarrier(a: Answers, domainId: string | null) {
   const is = (key: string, ...values: string[]) => values.includes(String(a[key] ?? ""));
   const id: BarrierId = is("angajament", "comanda")
     ? "comandat"
-    : // Doar domeniile cu modul propriu au întrebarea despre cifrele problemei.
-      domainId === "auto_fluide" && !is("fl_pierderi", "stie")
-      ? "problema"
-      : !is("decide", "singur")
+    : domainId === "auto_fluide" && nothingToSell(a)
+      ? "faraProdus"
+      : // Cifrele problemei se cer deocamdată doar la schimbul de ulei.
+        domainId === "auto_fluide" && servicesOf(a).includes("ulei") && !is("fl_pierderi", "stie")
+        ? "problema"
+        : !is("decide", "singur")
         ? "decident"
         : !is("cand", "acum", "l13") && !is("fl_lucrari", "hala", "extindere", "renovare")
           ? "motiv"

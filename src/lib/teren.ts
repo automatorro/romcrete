@@ -167,11 +167,13 @@ export function gaps(a: Answers, unitShort = "mp", domainId: string | null = nul
   };
   const out: string[] = [];
   if (domainId === "auto_fluide") {
+    if (!has("fl_servicii")) out.push("ce servicii are");
     if (!has("fl_posturi")) out.push("câte posturi");
-    if (!has("fl_schimburi")) out.push("schimburi/zi");
-    if (!has("fl_livrare")) out.push("cum ajunge uleiul");
-    if (!has("fl_evidenta")) out.push("evidența consumului");
-    if (!has("fl_pierderi")) out.push("pierderi");
+    if (Array.isArray(a.fl_servicii) && a.fl_servicii.includes("ulei")) {
+      if (!has("fl_schimburi")) out.push("schimburi/zi");
+      if (!has("fl_evidenta")) out.push("evidența consumului");
+      if (!has("fl_pierderi")) out.push("pierderi");
+    }
   } else {
     if (!has("mod")) out.push("cum lucrează");
     if (!has("materiale")) out.push("materiale");
