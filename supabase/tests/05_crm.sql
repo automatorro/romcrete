@@ -138,10 +138,10 @@ end $$;
 
 \echo '--- 12. fezabilitatea: plată, alimentarea lucrării și cerere neacoperită ---'
 select
-  public.client_feasibility('{"plata":"cash"}'::jsonb)                                as un_criteriu_astept_intrebare,
+  public.client_feasibility('{"plata":"cash"}'::jsonb)                                as doar_cash_astept_da,
   public.client_feasibility('{"plata":"cash","capacitate":"des"}'::jsonb)             as cerere_neacoperita_astept_da,
   public.client_feasibility('{"plata":"cash","capacitate":"des","alimentare":"generator"}'::jsonb) as generator_astept_da,
-  public.client_feasibility('{"plata":"rate","alimentare":"faracurent"}'::jsonb)      as doar_plata_astept_intrebare,
+  public.client_feasibility('{"plata":"rate","alimentare":"faracurent"}'::jsonb)      as doar_rate_astept_da,
   public.client_feasibility('{"plata":"nupoate","capacitate":"nu"}'::jsonb)            as scor_0_astept_nu,
   public.client_feasibility('{"plata":"nustie","capacitate":"des"}'::jsonb)            as nustie_nu_se_numara_astept_intrebare,
   public.client_feasibility('{"plata":"cash","capacitate":"des","alimentare":"faracurent","santier":["230v"]}'::jsonb) as curentul_nu_schimba_fezabilitatea;

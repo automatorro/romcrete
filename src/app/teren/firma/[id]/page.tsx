@@ -9,14 +9,15 @@ import { SubmitButton } from "@/components/submit-button";
 import { PageHeader } from "@/components/ui/page-header";
 import { todayRo } from "@/lib/agenda";
 import { requireOrg } from "@/lib/auth";
+import { nextBarrier } from "@/lib/bariera";
 import { findDomain, getAllDomains } from "@/lib/domenii";
 import { getClientHistory } from "@/lib/istoric-firma";
 import { getQuestionCatalogue, optionLabel } from "@/lib/questions";
 import { computePayback, demandFrom } from "@/lib/amortizare";
+import { recommendFluids } from "@/lib/recomandare-fluide";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatMoney, formatNumber } from "@/lib/totals";
 import {
-  FEASIBILITY_LABELS, FOCUS_EXPLAIN, FOCUS_LABELS,
   gaps, lastVisitLabel, tradeLabel, type ClientState, type Visit,
 } from "@/lib/teren";
 
@@ -65,7 +66,9 @@ export default async function FirmaPage(props: PageProps<"/teren/firma/[id]">) {
     pumpPrice: preturi.length ? Math.min(...preturi) : null,
     hasDemand: demandFrom(state.answers.capacitate),
   });
-  const lipsuri = gaps(state.answers, domain?.unit_short);
+  const lipsuri = gaps(state.answers, domain?.unit_short, domain?.id);
+  const recomandari = domain?.id === "auto_fluide" ? recommendFluids(state.answers) : [];
+  const bariera = nextBarrier(state.answers, domain?.id ?? null);
   const allGroups = sections.flatMap((s) => s.groups);
 
   const history = await getClientHistory(
@@ -95,12 +98,12 @@ export default async function FirmaPage(props: PageProps<"/teren/firma/[id]">) {
         badge={
           <span
             className={`rounded-full border px-2 py-0.5 text-xs font-normal ${
-              state.focus === "urmareste"
+              bariera.id === "cere"
                 ? "border-brand-600 bg-brand-600 text-white"
                 : "border-neutral-200 bg-neutral-100 text-neutral-700"
             }`}
           >
-            {FOCUS_LABELS[state.focus]}
+            {bariera.label}
           </span>
         }
         description={
@@ -223,11 +226,20 @@ export default async function FirmaPage(props: PageProps<"/teren/firma/[id]">) {
           </form>
 
           <p className="hint mt-3">
-            <b>{FOCUS_LABELS[state.focus]}.</b> {FOCUS_EXPLAIN[state.focus]}
-            <span className="mt-1 block text-xs text-neutral-500">
-              Apetit {state.priority} · {FEASIBILITY_LABELS[state.feasibility]}
-            </span>
+            <b>Ce îl mai desparte de cumpărare: {bariera.label.toLowerCase()}.</b> {bariera.action}
+            <span className="mt-1 block text-xs text-neutral-500">Apetit {state.priority}</span>
           </p>
+
+          {recomandari.length ? (
+            <div className="card mt-3 border-brand-200 p-3 text-sm">
+              <b>Ce îi propui:</b>
+              <ul className="mt-1 list-disc space-y-1 pl-5">
+                {recomandari.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
           {payback ? (
             <div className="card mt-3 border-brand-200 p-3 text-sm">

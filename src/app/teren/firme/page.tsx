@@ -6,24 +6,25 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ShowMore, shownCount } from "@/components/ui/show-more";
 import { todayRo } from "@/lib/agenda";
 import { requireOrg } from "@/lib/auth";
+import { BARRIERS, nextBarrier, type BarrierId } from "@/lib/bariera";
 import { getAllDomains, getDomains } from "@/lib/domenii";
 import { getQuestionCatalogue } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/totals";
-import { FOCUS_LABELS, gaps, lastVisitLabel, tradeLabel, type ClientState, type Focus } from "@/lib/teren";
+import { gaps, lastVisitLabel, tradeLabel, type ClientState } from "@/lib/teren";
 
 export const metadata = { title: "Firme" };
 
 export default async function TerenPage(props: PageProps<"/teren/firme">) {
   const { orgId } = await requireOrg();
-  const { q, etapa, prio, restante, focus, city, domeniu, n } = await props.searchParams;
+  const { q, etapa, prio, restante, lipsa, city, domeniu, n } = await props.searchParams;
   const shown = shownCount(n);
 
   const search = typeof q === "string" ? q.trim() : "";
   const stage = typeof etapa === "string" ? etapa : "";
   const priority = typeof prio === "string" ? prio : "";
   const onlyLate = restante === "1";
-  const focusFilter = typeof focus === "string" ? focus : "";
+  const barrierFilter = typeof lipsa === "string" ? lipsa : "";
   const oras = typeof city === "string" ? city : "";
   const domainFilter = typeof domeniu === "string" ? domeniu : "";
 
@@ -46,12 +47,13 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
   if (stage) query = query.eq("stage", stage);
   if (priority) query = query.eq("priority", priority);
   if (onlyLate) query = query.eq("next_step_late", true);
-  if (focusFilter) query = query.eq("focus", focusFilter);
   if (oras) query = query.eq("city", oras);
   if (domainFilter) query = query.eq("domain", domainFilter);
 
   const { data } = await query;
-  const rows = (data ?? []) as ClientState[];
+  const rows = ((data ?? []) as ClientState[]).filter(
+    (r) => !barrierFilter || nextBarrier(r.answers, r.domain).id === barrierFilter,
+  );
 
   // Întâi ce are pas scadent, apoi ce a fost vizitat cel mai recent.
   rows.sort((a, b) => {
@@ -69,7 +71,7 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
   const current: Record<string, string> = Object.fromEntries(
     Object.entries({
       q: search, etapa: stage, prio: priority,
-      restante: onlyLate ? "1" : "", focus: focusFilter, city: oras,
+      restante: onlyLate ? "1" : "", lipsa: barrierFilter, city: oras,
       domeniu: domainFilter,
     }).filter(([, v]) => v),
   );
@@ -101,10 +103,10 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
             options: (stageGroup?.options ?? []).map((o) => ({ value: o.id, label: o.label })),
           },
           {
-            param: "focus",
-            label: "Ce faci cu firma",
+            param: "lipsa",
+            label: "Ce lipsește",
             allLabel: "Oricare",
-            options: (["urmareste", "deblocheaza", "educa"] as Focus[]).map((f) => ({ value: f, label: FOCUS_LABELS[f] })),
+            options: (Object.keys(BARRIERS) as BarrierId[]).map((id) => ({ value: id, label: BARRIERS[id].label })),
           },
           {
             param: "prio",
@@ -119,14 +121,14 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
         presets={[
           { label: "Pași restanți", params: { restante: "1" } },
           { label: "Prioritate A", params: { prio: "A" } },
-          { label: FOCUS_LABELS.urmareste, params: { focus: "urmareste" } },
-          { label: FOCUS_LABELS.deblocheaza, params: { focus: "deblocheaza" } },
+          { label: BARRIERS.cere.label, params: { lipsa: "cere" } },
+          { label: BARRIERS.decident.label, params: { lipsa: "decident" } },
         ]}
       />
 
       {rows.length === 0 ? (
         <div className="card mt-3 p-4 text-sm text-neutral-500">
-          {search || stage || priority || onlyLate || domainFilter || focusFilter || oras
+          {search || stage || priority || onlyLate || domainFilter || barrierFilter || oras
             ? "Nicio firmă pentru filtrul ales."
             : "Încă nicio firmă. Apasă „＋ Vizită” după prima întâlnire."}
         </div>
@@ -135,9 +137,10 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
         <ul className="mt-3 grid items-start gap-2 lg:grid-cols-2 lg:gap-3">
           {rows.slice(0, shown).map((r) => {
             // Lipsurile se numesc în unitatea domeniului: „ml/zi” la marcaje.
-            const lipsuri = gaps(r.answers, domainById.get(r.domain ?? "")?.unit_short).slice(0, 2);
+            const lipsuri = gaps(r.answers, domainById.get(r.domain ?? "")?.unit_short, r.domain).slice(0, 2);
             // Pasul e programat dacă are dată, chiar dacă agentul n-a apucat să aleagă
             // și felul lui. Altfel ar fi numărat în antet, dar invizibil pe card.
+            const bariera = nextBarrier(r.answers, r.domain);
             const hasStep = Boolean(r.next_step || r.next_step_date);
             const stepLabel = r.next_step
               ? stageGroupLabel(sections, "urmator", r.next_step)
@@ -154,14 +157,12 @@ export default async function TerenPage(props: PageProps<"/teren/firme">) {
                     <span className="flex-1" />
                     <span
                       className={`rounded-full border px-2 py-0.5 text-xs ${
-                        r.focus === "urmareste"
+                        bariera.id === "cere"
                           ? "border-brand-600 bg-brand-600 text-white"
-                          : r.focus === "deblocheaza"
-                            ? "border-brand-200 bg-brand-50 text-brand-700"
-                            : "border-neutral-200 bg-neutral-100 text-neutral-700"
+                          : "border-neutral-200 bg-neutral-100 text-neutral-700"
                       }`}
                     >
-                      {FOCUS_LABELS[r.focus]}
+                      {bariera.label}
                     </span>
                   </div>
 

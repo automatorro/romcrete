@@ -17,7 +17,6 @@ export const REMOVED_VISIT_QUESTION_IDS = new Set([
   "atragere",
   "manopera",
   "accCat",
-  "plata",
 ]);
 
 const FLUID_SERVICE_IRRELEVANT_GROUPS = new Set([
@@ -28,6 +27,8 @@ const FLUID_SERVICE_IRRELEVANT_GROUPS = new Set([
   "scule",
   "supr",
   "santier",
+  "dece",
+  "utilaj",
 ]);
 
 const visibleIn = (domainId: string | null, domains?: string[] | null) =>

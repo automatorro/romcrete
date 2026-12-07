@@ -160,17 +160,25 @@ export function lastVisitLabel(date: string | null): string {
  * Ce nu s-a aflat încă despre firmă. Aceleași reguli ca în aplicația de teren:
  * întrebările fără care agentul nu poate califica meseriașul.
  */
-export function gaps(a: Answers, unitShort = "mp"): string[] {
+export function gaps(a: Answers, unitShort = "mp", domainId: string | null = null): string[] {
   const has = (k: string) => {
     const v = a[k];
     return Array.isArray(v) ? v.length > 0 : Boolean(v);
   };
   const out: string[] = [];
-  if (!has("mod")) out.push("cum lucrează");
-  if (!has("materiale")) out.push("materiale");
-  if (!has("supr")) out.push(`${unitShort}/zi`);
-  if (!has("scule")) out.push("scule");
-  if ((a.mod === "manual" || a.mod === "mixt") && !has("dece")) out.push("de ce manual");
+  if (domainId === "auto_fluide") {
+    if (!has("fl_posturi")) out.push("câte posturi");
+    if (!has("fl_schimburi")) out.push("schimburi/zi");
+    if (!has("fl_livrare")) out.push("cum ajunge uleiul");
+    if (!has("fl_evidenta")) out.push("evidența consumului");
+    if (!has("fl_pierderi")) out.push("pierderi");
+  } else {
+    if (!has("mod")) out.push("cum lucrează");
+    if (!has("materiale")) out.push("materiale");
+    if (!has("supr")) out.push(`${unitShort}/zi`);
+    if (!has("scule")) out.push("scule");
+    if ((a.mod === "manual" || a.mod === "mixt") && !has("dece")) out.push("de ce manual");
+  }
   if (!has("interes")) out.push("interes");
   if (!has("decide")) out.push("cine decide");
   return out;
