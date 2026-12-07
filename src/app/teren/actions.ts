@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 
 import { todayRo } from "@/lib/agenda";
 import { requireOrg } from "@/lib/auth";
-import { getDomains } from "@/lib/domenii";
+import { getAllDomains, getDomains } from "@/lib/domenii";
 import { termsForClient } from "@/lib/conditii";
 import { sheetForNewLine } from "@/lib/fisa-magazin";
 import { pickSheet } from "@/lib/fisa-produs";
@@ -26,6 +26,7 @@ function companyFromForm(formData: FormData) {
     address: text("address"),
     city: text("city"),
     county: text("county"),
+    activity_domain: text("activity_domain"),
   };
 }
 
@@ -52,10 +53,17 @@ export async function startVisit(formData: FormData) {
 
   if (!clientId) {
     const company = companyFromForm(formData);
-    if (!company.name) return;
+    if (!company.name) {
+      redirect(`/teren/vizita/noua?nou=1&eroare=${encodeURIComponent("Numele firmei este obligatoriu.")}`);
+    }
+    if (company.activity_domain && (company.activity_domain.length < 2 || company.activity_domain.length > 120)) {
+      redirect(`/teren/vizita/noua?nou=1&eroare=${encodeURIComponent("Activitatea trebuie să aibă între 2 și 120 de caractere.")}`);
+    }
     const domainId = String(formData.get("domain") ?? "").trim();
     const domains = await getDomains(orgId);
-    if (!domains.some((domain) => domain.id === domainId)) return;
+    if (!domains.some((domain) => domain.id === domainId)) {
+      redirect(`/teren/vizita/noua?nou=1&eroare=${encodeURIComponent("Alege domeniul standard pentru întrebările vizitei.")}`);
+    }
 
     const { data: created, error } = await supabase
       .from("clients")
@@ -64,12 +72,15 @@ export async function startVisit(formData: FormData) {
         ...company,
         // Domeniul hotărăște întrebările din vizită și unitatea de calcul.
         domain: domainId,
+        activity_domain: company.activity_domain,
         owner_agent_id: user.id,
       })
       .select("id")
       .single();
 
-    if (error || !created) return;
+    if (error || !created) {
+      redirect(`/teren/vizita/noua?nou=1&eroare=${encodeURIComponent(error?.message ?? "Firma nu s-a putut salva.")}`);
+    }
     clientId = created.id;
   }
 
@@ -97,9 +108,17 @@ export async function updateCompany(formData: FormData) {
   const clientId = String(formData.get("client_id") ?? "");
   const company = companyFromForm(formData);
   if (!clientId || !company.name) return;
+  if (company.activity_domain && (company.activity_domain.length < 2 || company.activity_domain.length > 120)) {
+    redirect(`/teren/firma/${clientId}?eroare=${encodeURIComponent("Activitatea trebuie să aibă între 2 și 120 de caractere.")}`);
+  }
+  const domainId = String(formData.get("domain") ?? "").trim();
+  const { orgId } = await requireOrg();
+  if (!(await getAllDomains(orgId)).some((domain) => domain.id === domainId)) {
+    redirect(`/teren/firma/${clientId}?eroare=${encodeURIComponent("Alege un domeniu valid.")}`);
+  }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("clients").update(company).eq("id", clientId);
+  const { error } = await supabase.from("clients").update({ ...company, domain: domainId }).eq("id", clientId);
 
   if (error) redirect(`/teren/firma/${clientId}?eroare=${encodeURIComponent(error.message)}`);
 

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import { requireOrg } from "@/lib/auth";
+import { getAllDomains, getDomains } from "@/lib/domenii";
 import {
   IMPORT_FIELDS,
   parseClientsFile,
@@ -21,6 +22,9 @@ export async function createClientRecord(
 
   const parsed = parseForm(clientSchema, formData);
   if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.data.domain || !(await getDomains(orgId)).some((domain) => domain.id === parsed.data.domain)) {
+    return { error: "Alege un domeniu activ pentru întrebările și produsele firmei." };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.from("clients").insert({ ...parsed.data, org_id: orgId });
@@ -36,10 +40,13 @@ export async function updateClientRecord(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireOrg();
+  const { orgId } = await requireOrg();
 
   const parsed = parseForm(clientSchema, formData);
   if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.data.domain || !(await getAllDomains(orgId)).some((domain) => domain.id === parsed.data.domain)) {
+    return { error: "Alege un domeniu valid pentru întrebările și produsele firmei." };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.from("clients").update(parsed.data).eq("id", clientId);
@@ -80,6 +87,11 @@ export async function importClientsFromFile(
   formData: FormData,
 ): Promise<ImportState> {
   const { orgId } = await requireOrg();
+  const domainId = String(formData.get("domain") ?? "").trim();
+  const domains = await getDomains(orgId);
+  if (!domains.some((domain) => domain.id === domainId)) {
+    return { error: "Alege domeniul standard pentru firmele din acest fișier." };
+  }
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Alege fișierul cu clienții." };
@@ -90,6 +102,26 @@ export async function importClientsFromFile(
     return { error: "Nu am găsit niciun client în fișier.", problems: parsed.problems };
   }
 
+  const classifiedClients = parsed.clients.map(({ row, data }) => {
+    const rawDomain = data.domain?.trim().toLocaleLowerCase("ro");
+    const domain = rawDomain
+      ? domains.find((candidate) =>
+          [candidate.id, candidate.label, candidate.short_label]
+            .some((value) => value.toLocaleLowerCase("ro") === rawDomain),
+        )
+      : domains.find((candidate) => candidate.id === domainId);
+    return { row, data: domain ? { ...data, domain: domain.id } : data };
+  });
+  const invalidDomainRow = classifiedClients.find(({ data }) =>
+    !domains.some((domain) => domain.id === data.domain),
+  );
+  if (invalidDomainRow) {
+    return {
+      error: `Domeniul din rândul ${invalidDomainRow.row} nu este în lista domeniilor active. Folosește ID-ul, numele sau eticheta standard din aplicație.`,
+      problems: parsed.problems,
+    };
+  }
+
   const supabase = await createClient();
   const { data: existing, error: readError } = await supabase
     .from("clients")
@@ -97,7 +129,7 @@ export async function importClientsFromFile(
     .eq("org_id", orgId);
   if (readError) return { error: readError.message };
 
-  const plan = planImport((existing ?? []) as unknown as ExistingClient[], parsed.clients);
+  const plan = planImport((existing ?? []) as unknown as ExistingClient[], classifiedClients);
   const details = { filled: plan.filled, skipped: plan.unchanged, problems: parsed.problems };
 
   let added = 0;

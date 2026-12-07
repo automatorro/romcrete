@@ -6,7 +6,14 @@ import { IMPORT_FIELDS, TEMPLATE_HEADERS } from "@/lib/import-clienti";
 // exceljs are nevoie de Node, nu de runtime-ul edge.
 export const runtime = "nodejs";
 
-const WIDTHS: Record<string, number> = { name: 32, address: 34, notes: 34, email: 26, contact_person: 24 };
+const WIDTHS: Record<string, number> = {
+  name: 32,
+  activity_domain: 34,
+  address: 34,
+  notes: 34,
+  email: 26,
+  contact_person: 24,
+};
 
 /** Fișierul model pentru importul clienților: capul de tabel și un rând de exemplu. */
 export async function GET() {
@@ -29,7 +36,9 @@ export async function GET() {
   ws.getColumn("cui").numFmt = "@";
 
   ws.addRow({
-    name: "Construcții Alfa SRL",
+    name: "Service Auto Exemplu SRL",
+    domain: "auto",
+    activity_domain: "Service auto — managementul fluidelor",
     cui: "RO12345678",
     reg_com: "J12/345/2020",
     contact_person: "Ion Popescu",

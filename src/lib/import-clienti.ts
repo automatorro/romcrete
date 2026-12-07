@@ -4,7 +4,7 @@ import { clientSchema } from "@/lib/validation";
 
 /** Câmpurile unui client care se pot aduce dintr-un tabel. */
 export const IMPORT_FIELDS = [
-  "name", "cui", "reg_com", "contact_person", "phone", "email", "address", "city", "county", "notes",
+  "name", "domain", "activity_domain", "cui", "reg_com", "contact_person", "phone", "email", "address", "city", "county", "notes",
 ] as const;
 
 export type ImportField = (typeof IMPORT_FIELDS)[number];
@@ -12,6 +12,8 @@ export type ImportField = (typeof IMPORT_FIELDS)[number];
 /** Capul de tabel din fișierul model; aceleași denumiri pe care le recunoaște importul. */
 export const TEMPLATE_HEADERS: Record<ImportField, string> = {
   name: "Denumire",
+  domain: "Domeniu",
+  activity_domain: "Domeniu de activitate",
   cui: "CUI",
   reg_com: "Nr. Reg. Com.",
   contact_person: "Persoană de contact",
@@ -29,6 +31,8 @@ export const TEMPLATE_HEADERS: Record<ImportField, string> = {
  * telefon, nu persoana de contact.
  */
 const HEADER_RULES: [ImportField | null, RegExp][] = [
+  ["activity_domain", /\b(domeniu de activitate|activitate|specializare)\b/],
+  ["domain", /\bdomeniu\b/],
   ["email", /\be ?mail\b|\bmail\b/],
   ["phone", /\btel(efon)?\b|\bmobil\b|\bphone\b|\bmobile\b|\bgsm\b/],
   ["cui", /\bcui\b|\bcif\b|\bcod (unic|fiscal|de inregistrare)|\bcod identificare fiscala\b|\bvat\b|\btax id\b/],

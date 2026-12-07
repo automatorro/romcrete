@@ -9,6 +9,7 @@ export type CompanyData = {
   address: string | null;
   city: string | null;
   county: string | null;
+  activity_domain: string | null;
 };
 
 type Field = {
@@ -38,9 +39,36 @@ const ROWS: Field[][] = [
   ],
 ];
 
-export function CompanyFields({ defaults, idPrefix = "" }: { defaults?: CompanyData; idPrefix?: string }) {
+export function CompanyFields({
+  defaults,
+  idPrefix = "",
+  domains,
+  domainId,
+}: {
+  defaults?: Partial<CompanyData>;
+  idPrefix?: string;
+  domains?: { id: string; label: string }[];
+  domainId?: string | null;
+}) {
   return (
     <>
+      {domains ? (
+        <div>
+          <label className="label" htmlFor={`${idPrefix}domain`}>Set de întrebări și produse</label>
+          <select
+            id={`${idPrefix}domain`}
+            name="domain"
+            required
+            defaultValue={domainId ?? ""}
+            className="input"
+          >
+            <option value="" disabled>Alege domeniul standard…</option>
+            {domains.map((domain) => (
+              <option key={domain.id} value={domain.id}>{domain.label}</option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       {ROWS.map((row) => (
         <div key={row[0].name} className="flex gap-3">
           {row.map((f) => (
@@ -62,6 +90,21 @@ export function CompanyFields({ defaults, idPrefix = "" }: { defaults?: CompanyD
           ))}
         </div>
       ))}
+      <div>
+        <label className="label" htmlFor={`${idPrefix}activity_domain`}>
+          Activitate / specializare (scrii tu)
+        </label>
+        <input
+          id={`${idPrefix}activity_domain`}
+          name="activity_domain"
+          minLength={2}
+          maxLength={120}
+          autoComplete="off"
+          placeholder="Ex.: service auto — managementul fluidelor"
+          defaultValue={defaults?.activity_domain ?? ""}
+          className="input"
+        />
+      </div>
     </>
   );
 }

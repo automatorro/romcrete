@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { ShowMore, shownCount } from "@/components/ui/show-more";
 import { requireOrg } from "@/lib/auth";
+import { getAllDomains, getDomains } from "@/lib/domenii";
 import { createClient } from "@/lib/supabase/server";
 import type { Client } from "@/lib/types";
 
@@ -20,6 +21,8 @@ export default async function ClientsPage(props: PageProps<"/clienti">) {
   const search = typeof q === "string" ? q.trim() : "";
 
   const supabase = await createClient();
+  const [domains, allDomains] = await Promise.all([getDomains(orgId), getAllDomains(orgId)]);
+  const domainLabels = new Map(allDomains.map((domain) => [domain.id, domain.label]));
   let query = supabase
     .from("clients")
     .select("*")
@@ -27,7 +30,7 @@ export default async function ClientsPage(props: PageProps<"/clienti">) {
     .order("name", { ascending: true });
 
   if (search) {
-    const cols = ["name", "cui", "reg_com", "contact_person", "email", "phone", "city"];
+    const cols = ["name", "activity_domain", "cui", "reg_com", "contact_person", "email", "phone", "city"];
     query = query.or(cols.map((col) => `${col}.ilike.%${search}%`).join(","));
   }
 
@@ -70,7 +73,7 @@ export default async function ClientsPage(props: PageProps<"/clienti">) {
           + Adaugă client
         </summary>
         <div className="mt-4 border-t border-neutral-200 pt-4">
-          <ClientForm action={createClientRecord} submitLabel="Adaugă client" resetOnSuccess />
+          <ClientForm action={createClientRecord} domains={domains} submitLabel="Adaugă client" resetOnSuccess />
         </div>
       </details>
 
@@ -79,7 +82,7 @@ export default async function ClientsPage(props: PageProps<"/clienti">) {
           Importă clienți din Excel
         </summary>
         <div className="mt-4 border-t border-neutral-200 pt-4">
-          <ImportForm action={importClientsFromFile} />
+          <ImportForm action={importClientsFromFile} domains={domains} />
         </div>
       </details>
 
@@ -117,6 +120,11 @@ export default async function ClientsPage(props: PageProps<"/clienti">) {
                   {c.name}
                 </Link>
               ),
+            },
+            {
+              header: "Domeniu de activitate",
+              className: "text-neutral-500",
+              cell: (c) => c.activity_domain || domainLabels.get(c.domain ?? "") || "—",
             },
             { header: "CUI", className: "text-neutral-500", cell: (c) => c.cui ?? "—" },
             { header: "Localitate", className: "text-neutral-500", cell: (c) => c.city ?? "—" },

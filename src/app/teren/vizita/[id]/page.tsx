@@ -63,7 +63,7 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
   const [{ data: visitRow }, domains, { data: pumpRows }, { data: quoteRow }] = await Promise.all([
     supabase
       .from("visits")
-      .select("*, clients(id, name, city, domain, contact_person, phone, cui, email)")
+      .select("*, clients(id, name, city, domain, activity_domain, contact_person, phone, cui, email)")
       .eq("id", id)
       .maybeSingle(),
     getAllDomains(orgId),
@@ -88,6 +88,7 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
       name: string;
       city: string | null;
       domain: string | null;
+      activity_domain: string | null;
       contact_person: string | null;
       phone: string | null;
       cui: string | null;
@@ -125,7 +126,7 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
         title={visit.clients?.name ?? "Vizită"}
         description={
           <>
-            <p>{[visit.clients?.city, domain?.label].filter(Boolean).join(" · ")}</p>
+            <p>{[visit.clients?.city, visit.clients?.activity_domain || domain?.label].filter(Boolean).join(" · ")}</p>
             {visit.clients?.contact_person || visit.clients?.phone ? (
               <p>{[visit.clients.contact_person, visit.clients.phone].filter(Boolean).join(" · ")}</p>
             ) : null}
@@ -167,6 +168,27 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
         Totul se salvează singur. Obligatoriu e doar pasul următor, cu data lui, ca să poți
         încheia vizita. Prima secțiune se completează în 20 de secunde; restul, în mașină.
       </p>
+
+      {domain?.id === "auto" ? (
+        <section className="card mb-3 border-l-4 border-brand-600 p-3.5">
+          <h2 className="text-sm font-semibold">Discuție de descoperire: Pulse Pro</h2>
+          <p className="mt-1 text-sm text-neutral-600">
+            Începe cu fluxul actual, nu cu prezentarea produsului. Scopul este să afli dacă există
+            pierderi, lipsă de control sau timp consumat la gestionarea fluidelor.
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-neutral-700">
+            <li>„Ce fluide gestionați și cum le dozați / distribuiți astăzi?”</li>
+            <li>„Cum urmăriți consumul pe mașină, comandă de service sau mecanic?”</li>
+            <li>„Unde apar probleme: pierderi, dozare greșită, stocuri, evidență sau timp?”</li>
+            <li>„Câte puncte de lucru și utilizatori ar folosi sistemul? Ce volum aveți într-o zi obișnuită?”</li>
+            <li>„Ce criterii ar justifica investiția și când ați vrea să schimbați procesul? Cine decide?”</li>
+          </ul>
+          <p className="mt-2 text-xs text-neutral-500">
+            Notează fluidul, procesul actual, problema concretă, volumul și persoana care decide.
+            Apoi propune demonstrație sau ofertă doar pentru nevoia confirmată.
+          </p>
+        </section>
+      ) : null}
 
       <QuoteBridge visitId={visit.id} models={visit.pump_skus?.length ?? 0} quote={quoteRow} />
 

@@ -28,12 +28,13 @@ export default async function FirmaPage(props: PageProps<"/teren/firma/[id]">) {
   const { orgId, organization, user, role } = await requireOrg();
 
   const supabase = await createClient();
-  const [{ data: stateRow }, { data: visitRows }, domains, { data: prefs }] = await Promise.all([
+  const [{ data: stateRow }, { data: visitRows }, domains, { data: prefs }, { data: clientActivity }] = await Promise.all([
     supabase.from("client_state").select("*").eq("client_id", id).maybeSingle(),
     supabase.from("visits").select("*").eq("client_id", id).order("visit_date", { ascending: false }),
     getAllDomains(orgId),
     // Fără migrația newsletterelor, interogarea dă eroare și preferința nu apare.
     supabase.from("clients").select("preferred_channel, newsletter_opt_out").eq("id", id).maybeSingle(),
+    supabase.from("clients").select("activity_domain").eq("id", id).maybeSingle(),
   ]);
 
   if (!stateRow) notFound();
@@ -104,7 +105,7 @@ export default async function FirmaPage(props: PageProps<"/teren/firma/[id]">) {
         }
         description={
           <>
-            <p>{[state.city, domain?.label, tradeLabel(state.trade_type)].filter(Boolean).join(" · ")}</p>
+            <p>{[state.city, clientActivity?.activity_domain || domain?.label, tradeLabel(state.trade_type)].filter(Boolean).join(" · ")}</p>
             <p>
               {lastVisitLabel(state.last_visit)} · {state.visit_count}{" "}
               {state.visit_count === 1 ? "vizită" : "vizite"}
@@ -182,7 +183,12 @@ export default async function FirmaPage(props: PageProps<"/teren/firma/[id]">) {
               </summary>
               <form action={updateCompany} className="mt-3 space-y-3 border-t border-neutral-200 pt-3">
                 <input type="hidden" name="client_id" value={state.client_id} />
-                <CompanyFields defaults={state} idPrefix="firma-" />
+                <CompanyFields
+                  defaults={{ ...state, activity_domain: clientActivity?.activity_domain ?? null }}
+                  idPrefix="firma-"
+                  domains={domains}
+                  domainId={state.domain}
+                />
                 <SubmitButton className="btn btn-ok btn-lg w-full">Salvează datele</SubmitButton>
               </form>
             </details>

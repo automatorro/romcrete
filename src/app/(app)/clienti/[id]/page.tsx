@@ -27,7 +27,8 @@ export default async function ClientPage(props: PageProps<"/clienti/[id]">) {
   if (!data) notFound();
   const client = data as Client;
 
-  const domain = findDomain(await getAllDomains(orgId), client.domain ?? null);
+  const domains = await getAllDomains(orgId);
+  const domain = findDomain(domains, client.domain ?? null);
   const history = await getClientHistory(
     client.id,
     orgId,
@@ -38,7 +39,11 @@ export default async function ClientPage(props: PageProps<"/clienti/[id]">) {
 
   return (
     <div className="space-y-6">
-      <PageHeader back={{ href: "/clienti", label: "Toți clienții" }} title={client.name} />
+      <PageHeader
+        back={{ href: "/clienti", label: "Toți clienții" }}
+        title={client.name}
+        description={[client.activity_domain, domain?.label].filter(Boolean).join(" · ")}
+      />
 
       {typeof eroare === "string" && eroare ? (
         <p role="alert" className="notice-error">
@@ -49,7 +54,7 @@ export default async function ClientPage(props: PageProps<"/clienti/[id]">) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <div className="card p-6">
-            <ClientForm action={updateClientRecord.bind(null, client.id)} client={client} />
+            <ClientForm action={updateClientRecord.bind(null, client.id)} client={client} domains={domains} />
           </div>
           {"newsletter_opt_out" in client ? (
             <div className="card p-6">

@@ -73,6 +73,11 @@ export const organizationSchema = z.object({
 
 export const clientSchema = z.object({
   name: z.string().trim().min(2, "Numele clientului este obligatoriu"),
+  domain: optionalText,
+  activity_domain: optionalText.refine(
+    (value) => value === null || (value.length >= 2 && value.length <= 120),
+    "Activitatea trebuie să aibă între 2 și 120 de caractere",
+  ),
   cui: optionalText,
   reg_com: optionalText,
   contact_person: optionalText,

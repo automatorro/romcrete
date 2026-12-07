@@ -14,7 +14,7 @@ export const metadata = { title: "Vizită nouă" };
 
 export default async function VizitaNouaPage(props: PageProps<"/teren/vizita/noua">) {
   const { orgId } = await requireOrg();
-  const { q, nou, data: ziParam } = await props.searchParams;
+  const { q, nou, data: ziParam, eroare } = await props.searchParams;
   const search = typeof q === "string" ? q.trim() : "";
   const firmaNoua = nou === "1";
   // Din „Vizitele mele”: vizita se trece pe o zi trecută, din agenda de hârtie.
@@ -61,6 +61,7 @@ export default async function VizitaNouaPage(props: PageProps<"/teren/vizita/nou
     return (
       <div className="mx-auto max-w-3xl">
         <PageHeader back={{ href: withDay({}), label: "Înapoi" }} title="Firmă / meseriaș nou" />
+        {typeof eroare === "string" && eroare ? <p role="alert" className="notice-error mt-3">{eroare}</p> : null}
         {dayNotice}
 
         <form action={startVisit} className="card mt-3 space-y-3 p-3.5">
@@ -68,7 +69,7 @@ export default async function VizitaNouaPage(props: PageProps<"/teren/vizita/nou
           <CompanyFields />
 
           <fieldset>
-            <legend className="label">În ce domeniu lucrează</legend>
+            <legend className="label">Setul de întrebări și produse potrivit</legend>
             <div className="flex flex-wrap gap-2">
               {domains.map((d) => (
                 <label
@@ -87,8 +88,8 @@ export default async function VizitaNouaPage(props: PageProps<"/teren/vizita/nou
               ))}
             </div>
             <p className="mt-1.5 text-xs text-neutral-500">
-              De aici pornesc întrebările din vizită, unitatea în care se socotește randamentul
-              și pompele care i se potrivesc.
+              Alege domeniul standard cel mai apropiat. Activitatea exactă o poți descrie liber mai sus;
+              alegerea de aici controlează întrebările, unitatea și produsele sugerate.
             </p>
           </fieldset>
 

@@ -10,6 +10,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 
 type Props = {
   action: (prev: ImportState, formData: FormData) => Promise<ImportState>;
+  domains: { id: string; label: string }[];
 };
 
 function Details({ title, lines }: { title: string; lines?: string[] }) {
@@ -28,7 +29,7 @@ function Details({ title, lines }: { title: string; lines?: string[] }) {
   );
 }
 
-export function ImportForm({ action }: Props) {
+export function ImportForm({ action, domains }: Props) {
   const [state, formAction] = useActionState(action, null);
   const [tooBig, setTooBig] = useState(false);
   const formKey = state?.success ?? "form";
@@ -36,8 +37,11 @@ export function ImportForm({ action }: Props) {
   return (
     <form key={formKey} action={formAction} className="space-y-4">
       <p className="text-sm text-neutral-600">
-        Primul rând al tabelului trebuie să aibă capetele de coloană: <strong>Denumire</strong>{" "}
-        (obligatoriu), CUI, Nr. Reg. Com., Persoană de contact, Telefon, Email, Adresă, Localitate,
+        Pentru fiecare rând poți completa „Domeniu” cu ID-ul sau numele unui domeniu activ; altfel se folosește selecția implicită de mai jos.
+        „Domeniu de activitate” este descrierea liberă pe care o scrii tu. Capetele de coloană din fișier sunt:
+        {" "}
+        <strong>Denumire</strong>{" "}
+        (obligatoriu), Domeniu, Domeniu de activitate, CUI, Nr. Reg. Com., Persoană de contact, Telefon, Email, Adresă, Localitate,
         Județ, Observații. Ordinea nu contează, iar coloanele în plus se ignoră. Clienții care există
         deja (același CUI sau aceeași denumire) nu se dublează: la ei se completează doar câmpurile
         goale, iar ce e deja scris în aplicație rămâne neschimbat.{" "}
@@ -46,6 +50,16 @@ export function ImportForm({ action }: Props) {
         </a>
         .
       </p>
+
+      <div>
+        <label className="label" htmlFor="import-domain">Domeniul standard implicit *</label>
+        <select id="import-domain" name="domain" required defaultValue="" className="input">
+          <option value="" disabled>Alege domeniul…</option>
+          {domains.map((domain) => (
+            <option key={domain.id} value={domain.id}>{domain.label}</option>
+          ))}
+        </select>
+      </div>
 
       <div>
         <label className="label" htmlFor="import-file">

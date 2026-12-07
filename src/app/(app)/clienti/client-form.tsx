@@ -10,6 +10,7 @@ import type { ActionState } from "@/lib/validation";
 type Props = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   client?: Client;
+  domains: { id: string; label: string }[];
   submitLabel?: string;
   /** Golește formularul după o adăugare reușită. */
   resetOnSuccess?: boolean;
@@ -27,13 +28,37 @@ const FIELDS: { name: keyof Client; label: string; placeholder?: string; wide?: 
   { name: "county", label: "Județ" },
 ];
 
-export function ClientForm({ action, client, submitLabel = "Salvează", resetOnSuccess }: Props) {
+export function ClientForm({ action, client, domains, submitLabel = "Salvează", resetOnSuccess }: Props) {
   const [state, formAction] = useActionState(action, null);
   const formKey = resetOnSuccess && state?.success ? state.success : "form";
 
   return (
     <form key={formKey} action={formAction} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="domain">Set de întrebări și produse *</label>
+          <select id="domain" name="domain" required defaultValue={client?.domain ?? ""} className="input">
+            <option value="" disabled>Alege domeniul standard…</option>
+            {domains.map((domain) => (
+              <option key={domain.id} value={domain.id}>{domain.label}</option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-neutral-500">
+            Alege modelul cel mai apropiat; numele specific al activității se păstrează în câmpul următor.
+          </p>
+        </div>
+        <div>
+          <label className="label" htmlFor="activity_domain">Activitate / specializare (scrii tu)</label>
+          <input
+            id="activity_domain"
+            name="activity_domain"
+            minLength={2}
+            maxLength={120}
+            placeholder="Ex.: service auto — managementul fluidelor"
+            defaultValue={client?.activity_domain ?? ""}
+            className="input"
+          />
+        </div>
         {FIELDS.map((field) => (
           <div key={field.name} className={field.wide ? "sm:col-span-2" : undefined}>
             <label className="label" htmlFor={field.name}>
