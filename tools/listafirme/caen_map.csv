@@ -1,0 +1,170 @@
+cod_caen;industrii;solutii_graco
+0111;Ferme mari si distribuitori agro; Ferme si agroindustrie;S20, S28
+0113;Sere;S01
+0121;Crame si podgorii;S22
+0141;Ferme zootehnice; Statii de biogaz si ferme mari;S01, S20
+0146;Ferme zootehnice; Statii de biogaz si ferme mari;S01, S20
+0147;Ferme zootehnice; Statii de biogaz si ferme mari;S01, S20
+0161;Ferme mari si distribuitori agro; Ferme si agroindustrie;S20, S28
+0162;Ferme zootehnice;S01
+0220;Exploatari forestiere;S28
+0510;Cariere si mine; Mine si cariere;S20, S28, S30
+0610;Petrol si gaze;S25
+0620;Petrol si gaze;S25
+0729;Cariere si mine; Laboratoare si minerit; Mine si cariere;S20, S24, S28, S30
+0811;Cariere si mine; Fabrici ciment si agregate; Mine si cariere;S20, S27, S28, S30
+0812;Cariere si mine; Fabrici ciment si agregate; Mine si cariere;S20, S27, S28, S30
+0910;Mentenanta eoliana si petrol-gaze; Petrol si gaze;S25, S26
+0990;Cariere si mine; Laboratoare si minerit;S20, S24
+1011;Abatoare si procesatori pasari; Fabrici carne, sosuri, conserve;S21, S22
+1012;Abatoare si procesatori pasari; Fabrici carne, sosuri, conserve;S21, S22
+1039;Fabrici carne, sosuri, conserve;S22
+1041;Fabrici ulei vegetal;S22
+1051;Fabrici lactate;S22
+1052;Fabrici inghetata si patiserii; Fabrici lactate;S22
+1071;Brutarii industriale; Fabrici inghetata si patiserii;S22
+1072;Brutarii industriale; Fabrici dulciuri si procesatori miere; Fabrici inghetata si patiserii;S22
+1082;Fabrici dulciuri si procesatori miere;S22
+1084;Fabrici alimente, bauturi, cosmetice; Fabrici carne, sosuri, conserve;S22, S24
+1089;Fabrici alimente, bauturi, cosmetice; Fabrici ambalaje, carton, alimente; Fabrici dulciuri si procesatori miere;S17, S22, S24
+1101;Berarii si distilerii;S22, S27
+1102;Crame si podgorii; Imbuteliere bauturi si ape minerale;S22, S27
+1105;Berarii si distilerii; Imbuteliere bauturi si ape minerale;S22, S27
+1107;Berarii si distilerii; Fabrici alimente, bauturi, cosmetice; Imbuteliere bauturi si ape minerale;S22, S24, S27
+1330;Fabrici textile; Tabacarii;S20
+1511;Fabrici textile; Tabacarii;S20
+1621;Exploatari forestiere; Fabrici PAL, MDF, parchet; Fabrici mobila si tamplarii;S14, S23, S28
+1622;Fabrici PAL, MDF, parchet;S23
+1623;Fabrici ferestre si usi; Fabrici mobila si tamplarii; Fabrici usi, ferestre, mobila, profile;S02, S14, S16, S17
+1711;Fabrici celuloza, hartie, carton ondulat;S21
+1712;Fabrici celuloza, hartie, carton ondulat;S21
+1721;Fabrici ambalaje, carton, alimente; Fabrici carton ondulat; Fabrici celuloza, hartie, carton ondulat; Tipografii si producatori ambalaje;S17, S21, S23
+1722;Fabrici produse igienice;S17
+1725;Producatori etichete si benzi;S17
+1812;Tipografii si producatori ambalaje;S23
+1920;Firme de mediu, rafinarii; Rafinarii, petrochimie, depozite carburanti; Transport gaze, rafinarii, statii GNC;S09, S27, S33
+2011;Proiecte hidrogen;S26
+2013;Fabrici chimice si detergenti;S20, S21
+2014;Fabrici chimice si detergenti; Rafinarii, petrochimie, depozite carburanti;S09, S20, S21
+2015;Fabrici chimice si detergenti;S21
+2030;Producatori vopsele, lacuri, adezivi; Tipografii si producatori ambalaje;S21, S23
+2041;Fabrici chimice si detergenti; Fabrici farma si cosmetice;S20, S22
+2042;Fabrici alimente, bauturi, cosmetice; Fabrici farma si cosmetice;S22, S24
+2059;Depozite chimicale si statii carburanti; Fabrici chimice si detergenti; Producatori vopsele, lacuri, adezivi;S10, S20, S21
+2110;Fabrici farma; Fabrici farma si cosmetice;S22, S25
+2120;Fabrici farma; Fabrici farma si cosmetice;S22, S25
+2212;Fabrici injectie mase plastice;S19
+2221;Fabrici usi, ferestre, mobila, profile; Producatori etichete si benzi;S17
+2222;Fabrici ambalaje, carton, alimente; Tipografii si producatori ambalaje;S17, S23
+2223;Fabrici ferestre si usi; Fabrici tamplarie PVC/Al si termopan; Fabrici termopan; Fabrici usi, ferestre, mobila, profile;S16, S17
+2224;Producatori panouri sandwich, usi, frigidere;S07
+2226;Fabrici injectie mase plastice; Producatori barci, piscine, rezervoare compozite;S13, S19
+2312;Fabrici termopan; Producatori fatade cortina;S16
+2320;Firme de zidarie industriala;S04
+2331;Fabrici ceramica si portelan;S21
+2332;Fabrici ceramica si portelan;S21
+2341;Fabrici ceramica si portelan;S21
+2342;Fabrici ceramica si portelan; Producatori obiecte emailate;S15, S21
+2351;Fabrici ciment si agregate;S27
+2361;Fabrici prefabricate beton;S04
+2363;Fabrici ciment si agregate; Fabrici prefabricate beton; Producatori si transportatori betoane;S04, S27, S28
+2410;Firme de zidarie industriala;S04
+2420;Producatori si constructori de conducte;S10
+2442;Galvanizari, zincari, anodizari;S20
+2511;Constructii metalice, poduri, rezervoare; Fabrici cu linii de vopsire; Firme protectie la foc; Producatori structuri energetice si eoliene; Vopsitorii in camp electrostatic;S09, S10, S14, S15
+2512;Fabrici ferestre si usi; Fabrici tamplarie PVC/Al si termopan; Producatori fatade cortina; Vopsitorii in camp electrostatic;S15, S16
+2551;Aplicatori poliuree; Fabrici cu linii de vopsire; Firme de sablare si anticoroziune; Galvanizari, zincari, anodizari; Producatori obiecte emailate; Vopsitorii in camp electrostatic;S07, S11, S14, S15, S20
+2552;Galvanizari, zincari, anodizari;S20
+2553;Fabrici prelucrari mecanice si ateliere CNC; Firme waterjet;S26, S27, S30
+2591;Constructii metalice, poduri, rezervoare; Producatori barci, piscine, rezervoare compozite;S10, S13
+2599;Fabrici cu linii de vopsire; Firme waterjet;S14, S26
+2611;Fabrici electronice; Fabrici panouri solare si parcuri PV; Fabrici semiconductori/LED;S14, S16, S18, S34
+2612;Fabrici electronice;S14, S18
+2720;Asamblatori baterii EV si stocare energie; Fabrici baterii;S16, S21
+2751;Producatori obiecte emailate; Producatori panouri sandwich, usi, frigidere;S07, S15
+2790;Fabrici baterii; Fabrici panouri solare si parcuri PV;S16, S21
+2811;Producatori motoare, cutii viteze, carcase; Producatori structuri energetice si eoliene;S10, S16
+2815;Producatori motoare, cutii viteze, carcase;S16
+2825;Producatori panouri sandwich, usi, frigidere;S07
+2829;Producatori filtre;S17
+2892;Fabrici auto, utilaje, autobuze; Fabrici vagoane, autobuze, utilaje;S14, S16
+2899;Orice fabrica cu pompe pe aer comprimat;S21
+2910;Fabrici auto si furnizori Tier 1; Fabrici auto, utilaje, autobuze; Fabrici vagoane, autobuze, utilaje; Producatori autobuze, remorci, caroserii;S14, S16
+2920;Fabrici auto, utilaje, autobuze; Fabrici vagoane, autobuze, utilaje; Producatori autobuze, remorci, caroserii;S14, S16
+2931;Fabrici auto si furnizori Tier 1; Fabrici electronice;S14, S16
+2932;Asamblatori baterii EV si stocare energie; Fabrici auto si furnizori Tier 1; Fabrici injectie mase plastice; Producatori filtre; Producatori motoare, cutii viteze, carcase;S16, S17, S19
+3011;Santiere navale;S20, S28
+3012;Constructori piscine si SPA; Producatori barci, piscine, rezervoare compozite;S13
+3020;Fabrici vagoane, autobuze, utilaje;S14
+3031;Producatori aeronautici si MRO aviatie;S14
+3100;Fabrici PAL, MDF, parchet; Fabrici mobila si tamplarii; Fabrici usi, ferestre, mobila, profile; Vopsitorii in camp electrostatic;S02, S14, S15, S17, S23
+3312;Dealeri si service utilaje constructii/agricole; Fabrici (orice linie de productie); Fabrici prelucrari mecanice si ateliere CNC; Mentenanta eoliana si petrol-gaze; Parcuri eoliene;S26, S27, S29, S30
+3315;Santiere navale;S20, S28
+3316;Aeroporturi si handling; Producatori aeronautici si MRO aviatie;S14, S28
+3317;Cale ferata;S28
+3512;Fabrici panouri solare si parcuri PV; Mentenanta eoliana si petrol-gaze; Parcuri eoliene; Producatori structuri energetice si eoliene; Statii de biogaz si ferme mari;S10, S16, S20, S26, S27, S33
+3521;Proiecte hidrogen; Statii de biogaz si ferme mari;S20, S26, S33
+3522;Transport gaze, rafinarii, statii GNC;S27
+3600;Operatori apa-canal;S10, S21, S25
+3700;Fabrici cu statie proprie de epurare; Operatori apa-canal;S04, S10, S21, S25
+3811;Firme de salubritate; Firme reciclare; Primarii si companii transport local;S28, S30
+3812;Firme de salubritate;S28
+3821;Firme reciclare;S28
+3823;Firme reciclare; Operatori depozite ecologice;S28, S33
+3832;Operatori depozite ecologice; Statii de biogaz si ferme mari;S33
+3900;Firme de mediu, rafinarii;S33
+4100;Firme de constructii (utilaje); Firme de constructii si renovari; Firme de hidroizolatii si acoperisuri; Firme de izolatii termice; Firme de pardoseli industriale; Firme de reparatii beton si structuri; Firme de zugraveli si finisaje;S01, S03, S04, S05, S06, S07, S28
+4211;Firme de constructii (utilaje); Firme de marcaje rutiere; Firme de reparatii beton si structuri;S08, S11, S12, S28
+4212;Cale ferata;S28
+4213;Constructii metalice, poduri, rezervoare; Firme de reparatii beton si structuri;S05, S10
+4221;Firme de testare si constructori conducte; Operatori apa-canal; Producatori si constructori de conducte;S04, S10, S26
+4291;Operatori apa-canal;S04
+4299;Baze sportive si primarii; Firme de marcaje rutiere;S12
+4311;Firme de marcaje rutiere; Firme de pardoseli industriale;S11
+4312;Firme de constructii (utilaje); Firme de reparatii beton si structuri;S08, S28
+4322;Constructori piscine si SPA;S13
+4323;Firme de hidroizolatii si acoperisuri; Firme de izolatii termice; Firme protectie la foc;S07, S09
+4331;Firme de constructii si renovari; Firme de zugraveli si finisaje;S01, S03, S04
+4332;Fabrici tamplarie PVC/Al si termopan;S16
+4333;Aplicatori poliuree; Constructori piscine si SPA; Depozite logistice si fabrici; Firme de constructii si renovari; Firme de hidroizolatii si acoperisuri; Firme de pardoseli industriale;S04, S06, S07, S11, S12, S13
+4334;Firme de sablare si anticoroziune; Firme de zugraveli si finisaje;S01, S03, S11
+4335;Firme de constructii si renovari; Firme de pardoseli industriale; Firme de zugraveli si finisaje;S01, S03, S04, S06
+4341;Aplicatori poliuree; Firme de hidroizolatii si acoperisuri; Firme de izolatii termice;S01, S06, S07
+4350;Firme de reparatii beton si structuri;S05, S08
+4391;Firme de constructii si renovari; Firme de zidarie industriala;S04
+4399;Aplicatori poliuree; Constructii metalice, poduri, rezervoare; Constructori piscine si SPA; Firme de hidroizolatii si acoperisuri; Firme de marcaje rutiere; Firme de pardoseli industriale; Firme de reparatii beton si structuri; Firme de sablare si anticoroziune; Firme de zidarie industriala; Firme protectie la foc; Producatori fatade cortina;S01, S04, S05, S06, S07, S08, S09, S10, S11, S12, S13, S16
+4661;Dealeri si service utilaje constructii/agricole; Ferme mari si distribuitori agro;S20, S29, S30
+4663;Dealeri si service utilaje constructii/agricole;S29, S30
+4672;Service-uri auto si dealeri;S29
+4681;Depozite chimicale si statii carburanti; Distribuitori lubrifianti si depozite carburanti; Rafinarii, petrochimie, depozite carburanti;S09, S10, S23
+4685;Depozite chimicale si statii carburanti; Fabrici chimice si detergenti; Ferme mari si distribuitori agro;S10, S20, S21
+4781;Service-uri auto si dealeri; Service-uri caroserie; Spalatorii auto;S02, S20, S30
+4782;Service-uri auto si dealeri;S29, S30
+4911;Cale ferata;S28
+4920;Cale ferata;S28
+4931;Primarii si companii transport local; Transportatori si transport public;S28, S30
+4932;Transportatori si transport public;S28
+4941;Producatori si transportatori betoane; Transportatori si transport public;S28
+4950;Petrol si gaze; Producatori si constructori de conducte; Transport gaze, rafinarii, statii GNC;S10, S25, S27
+5020;Porturi si terminale;S28
+5210;Depozite chimicale si statii carburanti; Depozite logistice si fabrici; Distribuitori lubrifianti si depozite carburanti; Fabrici chimice si detergenti; Rafinarii, petrochimie, depozite carburanti;S09, S10, S12, S21, S23
+5222;Porturi si terminale; Santiere navale;S20, S28
+5223;Aeroporturi si handling;S28
+5224;Depozite logistice si fabrici; Porturi si terminale;S12, S28
+7120;Firme de mediu, rafinarii; Firme de testare si constructori conducte; Laboratoare si minerit; Universitati si laboratoare;S24, S26, S33
+7210;Proiecte hidrogen; Universitati si laboratoare;S26
+7731;Ferme si agroindustrie;S28
+7732;Dealeri si service utilaje constructii/agricole; Firme de constructii (utilaje); Firme de inchirieri echipamente; Firme inchirieri utilaje si primarii;S28, S29, S36
+7739;Firme de inchirieri echipamente; Firme inchirieri utilaje si primarii;S28, S36
+8122;Firme de curatenie industriala;S11
+8123;Firme DDD, spitale;S32
+8292;Fabrici ambalaje, carton, alimente;S17
+8411;Baze sportive si primarii; Bazine publice si aquaparcuri; Firme inchirieri utilaje si primarii; Primarii si companii transport local;S12, S25, S28, S30
+8425;Pompieri (ISU si privati);S10, S28
+8540;Universitati si laboratoare;S26
+8610;Firme DDD, spitale; Spitale si clinici FIV;S32, S33
+8622;Spitale si clinici FIV;S33
+8691;Spitale si clinici FIV;S33
+9311;Baze sportive si primarii; Bazine publice si aquaparcuri;S12, S25
+9321;Bazine publice si aquaparcuri;S25
+9531;Service-uri auto si dealeri; Service-uri caroserie; Spalatorii auto;S02, S20, S29, S30, S31
