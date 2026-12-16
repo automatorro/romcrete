@@ -69,6 +69,7 @@ def load_den_rev3():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--caen", nargs="*", default=None)
+    ap.add_argument("--doar-csv", action="store_true", help="scrie doar output/baza_toate.csv.gz (rapid)")
     ap.add_argument("--fara-pf", action="store_true", help="exclude PF/II/IF")
     a = ap.parse_args()
     only = {c.zfill(4) for c in a.caen} if a.caen else None
@@ -171,6 +172,10 @@ def main():
     df.insert(0, "Nr", range(1, len(df) + 1))
     os.makedirs(OUT, exist_ok=True)
     tag = "_".join(sorted(targets)) if only else "toate"
+    df.to_csv(os.path.join(OUT, f"baza_{tag}.csv.gz"), index=False)
+    if a.doar_csv:
+        print("CSV scris", len(df))
+        return
     path = os.path.join(OUT, f"3.Baza clienti_{tag}.xlsx")
     with pd.ExcelWriter(path, engine="openpyxl") as w:
         df.to_excel(w, sheet_name="3.Baza clienti", index=False)
