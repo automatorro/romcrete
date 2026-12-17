@@ -10,7 +10,7 @@ import {
   type Need,
   type NeedStatus,
   type Solution,
-} from "@/lib/industrii";
+} from "@/lib/industrii-tipuri";
 
 type Props = {
   visitId: string;
