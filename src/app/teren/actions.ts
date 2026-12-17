@@ -127,6 +127,62 @@ export async function updateCompany(formData: FormData) {
   redirect(`/teren/firma/${clientId}`);
 }
 
+/** Alege industria firmei (sau o scoate). Hotărăște ce nevoi tipice apar în vizită. */
+export async function setClientIndustry(
+  clientId: string,
+  industryId: string | null,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireOrg();
+  const supabase = await createClient();
+  if (industryId) {
+    const { data } = await supabase.from("industries").select("id").eq("id", industryId).maybeSingle();
+    if (!data) return { ok: false, error: "Industria aleasă nu există." };
+  }
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ industry_id: industryId })
+    .eq("id", clientId)
+    .select("id")
+    .maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "Firma nu mai există sau nu o poți modifica." };
+
+  refreshClient(clientId);
+  return { ok: true };
+}
+
+/**
+ * Notează ce a răspuns clientul la o nevoie tipică: „da”, „nu” sau (null) încă
+ * nu s-a discutat. Se salvează la fiecare atingere, separat de restul vizitei.
+ */
+export async function setVisitNeed(
+  visitId: string,
+  needId: string,
+  status: "da" | "nu" | null,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  await requireOrg();
+  if (status !== null && status !== "da" && status !== "nu") {
+    return { ok: false, error: "Răspuns necunoscut." };
+  }
+  const supabase = await createClient();
+  const { data: visit } = await supabase.from("visits").select("id").eq("id", visitId).maybeSingle();
+  if (!visit) return { ok: false, error: "Vizita nu mai există sau nu o poți modifica." };
+
+  const { error } =
+    status === null
+      ? await supabase.from("visit_needs").delete().eq("visit_id", visitId).eq("need_id", needId)
+      : await supabase
+          .from("visit_needs")
+          .upsert(
+            { visit_id: visitId, need_id: needId, status, updated_at: new Date().toISOString() },
+            { onConflict: "visit_id,need_id" },
+          );
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath(`/teren/vizita/${visitId}`);
+  return { ok: true };
+}
+
 /**
  * Salvarea vizitei. Se apelează des, din formular, la fiecare modificare —
  * de aceea scrie tot conținutul dintr-o dată și nu redirecționează.

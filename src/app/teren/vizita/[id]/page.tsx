@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { createQuoteFromVisit, deleteVisit } from "@/app/teren/actions";
+import { NeedsChecklist } from "@/app/teren/vizita/[id]/needs-checklist";
 import { VisitForm, type PumpOption } from "@/app/teren/vizita/[id]/visit-form";
 import { SubmitButton } from "@/components/submit-button";
 import { ActionMenu } from "@/components/ui/action-menu";
@@ -9,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { todayRo } from "@/lib/agenda";
 import { requireOrg } from "@/lib/auth";
 import { findDomain, getAllDomains, matchesDomain } from "@/lib/domenii";
+import { getIndustries, getNeeds, getSolutions, getVisitNeeds } from "@/lib/industrii";
 import { buildMaterialSuggestions } from "@/lib/materiale";
 import { getQuestionCatalogue, REMOVED_VISIT_QUESTION_IDS } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -63,7 +65,7 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
   const [{ data: visitRow }, domains, { data: pumpRows }, { data: quoteRow }] = await Promise.all([
     supabase
       .from("visits")
-      .select("*, clients(id, name, city, domain, activity_domain, contact_person, phone, cui, email)")
+      .select("*, clients(id, name, city, domain, industry_id, activity_domain, contact_person, phone, cui, email)")
       .eq("id", id)
       .maybeSingle(),
     getAllDomains(orgId),
@@ -88,6 +90,7 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
       name: string;
       city: string | null;
       domain: string | null;
+      industry_id: string | null;
       activity_domain: string | null;
       contact_person: string | null;
       phone: string | null;
@@ -105,6 +108,14 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
       groups: section.groups.filter((group) => !REMOVED_VISIT_QUESTION_IDS.has(group.id)),
     }))
     .filter((section) => section.groups.length > 0);
+
+  const industryId = visit.clients?.industry_id ?? null;
+  const [industries, solutions, needs, visitNeeds] = await Promise.all([
+    getIndustries(),
+    getSolutions(),
+    industryId ? getNeeds(industryId) : Promise.resolve([]),
+    getVisitNeeds(visit.id),
+  ]);
 
   const allPumps = (pumpRows ?? []) as (PumpOption & {
     tech_type: string | null;
@@ -170,6 +181,20 @@ export default async function VizitaPage(props: PageProps<"/teren/vizita/[id]">)
       </p>
 
       <QuoteBridge visitId={visit.id} models={visit.pump_skus?.length ?? 0} quote={quoteRow} />
+
+      {visit.clients ? (
+        <NeedsChecklist
+          visitId={visit.id}
+          clientId={visit.clients.id}
+          industryId={industryId}
+          domainId={domain?.id ?? null}
+          industries={industries}
+          domainLabels={Object.fromEntries(domains.map((d) => [d.id, d.short_label]))}
+          needs={needs}
+          solutions={solutions}
+          initial={visitNeeds}
+        />
+      ) : null}
 
       <VisitForm
         visitId={visit.id}
